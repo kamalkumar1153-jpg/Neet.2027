@@ -215,7 +215,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
           <div>
             <h2 class="text-sm font-bold text-slate-800">NEET Full Mock Test</h2>
-            <p class="text-[11px] text-slate-500">12 Sample Questions • +4 / -1 Marking</p>
+            <p class="text-[11px] text-slate-500">180 Questions • 720 Marks • +4 / -1</p>
           </div>
           <div class="text-right">
             <div id="mockTimer" class="text-sm font-extrabold text-rose-600 font-mono bg-rose-50 px-2.5 py-1 rounded-lg">180:00</div>
@@ -230,6 +230,20 @@
           <button id="mockViewOmrBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">
             OMR Bubble Sheet
           </button>
+        </div>
+
+        <!-- Mock Subject Section Tabs (180 Qs) -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-msect="Biology" class="msect-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0">Biology (1-90)</button>
+          <button data-msect="Physics" class="msect-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700 shrink-0">Physics (91-135)</button>
+          <button data-msect="Chemistry" class="msect-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700 shrink-0">Chemistry (136-180)</button>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+          <button id="mockPrevPageBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 font-semibold text-slate-700">← Prev</button>
+          <span id="mockPageInfo" class="font-bold text-slate-700">Q1 - Q15</span>
+          <button id="mockNextPageBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 font-semibold text-slate-700">Next →</button>
         </div>
 
         <!-- Mock Dynamic Area -->
@@ -515,6 +529,228 @@
       }
     ];
 
+    // Full 180-Question Unique NEET Mock Test Generator (90 Bio, 45 Phy, 45 Chem - Zero Repeats)
+    const MOCK_QUESTIONS = (() => {
+      const bioSeed = QUESTION_BANK.filter(q => q.subject === 'Biology');
+      const phySeed = QUESTION_BANK.filter(q => q.subject === 'Physics');
+      const chemSeed = QUESTION_BANK.filter(q => q.subject === 'Chemistry');
+
+      // 86 more unique Biology NCERT facts (total 90 with 4 bioSeed)
+      const bioFacts = [
+        ['Biological Classification', 'Which organism lacks a cell wall and can survive without oxygen?', 'Mycoplasma', ['Cyanobacteria', 'Archaebacteria', 'Diatoms']],
+        ['Plant Kingdom', 'In Bryophytes, the dominant phase of the life cycle is:', 'Gametophyte', ['Sporophyte', 'Zygote', 'Protonema only']],
+        ['Animal Kingdom', 'Radial symmetry in adults is a characteristic of:', 'Echinodermata', ['Arthropoda', 'Annelida', 'Platyhelminthes']],
+        ['Biomolecules', 'The most abundant protein in the whole of the biosphere is:', 'RuBisCO', ['Collagen', 'Insulin', 'Myosin']],
+        ['Photosynthesis', 'In C4 plants, the primary CO2 acceptor in mesophyll cells is:', 'PEP (Phosphoenolpyruvate)', ['RuBP', 'OAA', 'PGA']],
+        ['Respiration in Plants', 'Net gain of ATP molecules directly produced in Glycolysis per glucose is:', '2 ATP', ['4 ATP', '36 ATP', '38 ATP']],
+        ['Human Reproduction', 'Rapid secretion of which hormone triggers ovulation (LH surge)?', 'Luteinizing Hormone (LH)', ['Progesterone', 'Oxytocin', 'Prolactin']],
+        ['Molecular Basis', 'Okazaki fragments on the lagging strand are joined by:', 'DNA Ligase', ['DNA Polymerase I', 'Helicase', 'Primase']],
+        ['Ecosystem', 'The 10% law of energy transfer in an ecosystem was proposed by:', 'Lindeman', ['Odum', 'Tansley', 'Elton']],
+        ['Living World', 'ICBN stands for:', 'International Code for Botanical Nomenclature', ['Indian Code of Biological Names', 'International Council of Botany', 'Indian Congress of Biology']],
+        ['Biological Classification', 'Diatomaceous earth is formed by the cell walls of:', 'Chrysophytes', ['Dinoflagellates', 'Euglenoids', 'Slime moulds']],
+        ['Biological Classification', 'Which fungus is extensively used in biochemical and genetic work?', 'Neurospora', ['Agaricus', 'Albugo', 'Ustilago']],
+        ['Biological Classification', 'Viroids differ from viruses in having:', 'Free RNA without protein coat', ['DNA with capsid', 'Both DNA and RNA', 'Protein only']],
+        ['Plant Kingdom', 'Agar, used to grow microbes, is obtained from:', 'Gelidium and Gracilaria', ['Laminaria and Sargassum', 'Chlorella and Spirulina', 'Polysiphonia and Porphyra']],
+        ['Plant Kingdom', 'Coralloid roots of Cycas are associated with:', 'N2-fixing cyanobacteria', ['Mycorrhizal fungi', 'Rhizobium bacteria', 'Green algae']],
+        ['Plant Kingdom', 'Double fertilization is a unique feature of:', 'Angiosperms', ['Gymnosperms', 'Pteridophytes', 'Bryophytes']],
+        ['Animal Kingdom', 'Water vascular system is the distinctive feature of:', 'Echinoderms', ['Porifera', 'Cnidaria', 'Mollusca']],
+        ['Animal Kingdom', 'Flame cells (solenocytes) help in osmoregulation and excretion in:', 'Platyhelminthes', ['Aschelminthes', 'Annelida', 'Arthropoda']],
+        ['Animal Kingdom', 'Bioluminescence is well-marked in which phylum?', 'Ctenophora', ['Porifera', 'Annelida', 'Hemichordata']],
+        ['Animal Kingdom', 'Pneumatic (hollow) bones are found in:', 'Aves (Birds)', ['Reptilia', 'Amphibia', 'Osteichthyes']],
+        ['Morphology of Plants', 'Pneumatophores (respiratory roots) are found in:', 'Rhizophora', ['Banyan', 'Maize', 'Turnip']],
+        ['Morphology of Plants', 'Vexillary aestivation is characteristic of family:', 'Fabaceae', ['Solanaceae', 'Liliaceae', 'Brassicaceae']],
+        ['Morphology of Plants', 'In parietal placentation, ovules develop on:', 'Inner wall of ovary', ['Central axis', 'Base of ovary', 'Free central septa']],
+        ['Anatomy of Plants', 'Casparian strips made of suberin are present in:', 'Endodermis of root', ['Epidermis of stem', 'Pericycle', 'Pith']],
+        ['Anatomy of Plants', 'Bulliform cells in monocot leaves help in:', 'Rolling of leaves to reduce water loss', ['Photosynthesis', 'Guttation', 'Food storage']],
+        ['Structural Org.', 'Ciliated epithelium is mainly present in the inner surface of:', 'Bronchioles and fallopian tubes', ['Alveoli', 'Blood vessels', 'Intestine']],
+        ['Structural Org.', 'Intercalated discs are communication junctions found in:', 'Cardiac muscle', ['Skeletal muscle', 'Smooth muscle', 'Tendons']],
+        ['Cell: Unit of Life', 'Fluid mosaic model of plasma membrane was proposed by:', 'Singer and Nicolson', ['Robert Brown', 'Camillo Golgi', 'Schleiden and Schwann']],
+        ['Cell: Unit of Life', 'Which organelle is the site of ribosomal RNA (rRNA) synthesis?', 'Nucleolus', ['Golgi apparatus', 'Lysosome', 'Peroxisome']],
+        ['Cell: Unit of Life', '9+2 arrangement of microtubules is seen in:', 'Eukaryotic cilia and flagella', ['Centriole', 'Basal body', 'Prokaryotic flagella']],
+        ['Biomolecules', 'Which bond links two monosaccharides in a disaccharide?', 'Glycosidic bond', ['Peptide bond', 'Phosphodiester bond', 'Ester bond']],
+        ['Biomolecules', 'Competitive inhibition of succinic dehydrogenase is caused by:', 'Malonate', ['Cyanide', 'DFP', 'Iodoacetate']],
+        ['Cell Cycle', 'DNA replication takes place during which phase of cell cycle?', 'S phase', ['G1 phase', 'G2 phase', 'M phase']],
+        ['Cell Cycle', 'Chiasmata become visible during which substage of Prophase I?', 'Diplotene', ['Leptotene', 'Zygotene', 'Pachytene']],
+        ['Photosynthesis', 'Splitting of water during photosynthesis is associated with:', 'Photosystem II', ['Photosystem I', 'Stroma lamellae', 'RuBisCO']],
+        ['Photosynthesis', 'Kranz anatomy is a characteristic feature of leaves of:', 'C4 plants', ['C3 plants', 'CAM plants', 'Hydrophytes']],
+        ['Respiration', 'The enzyme complex V of mitochondrial ETS is:', 'ATP synthase', ['NADH dehydrogenase', 'Cytochrome c oxidase', 'Succinate dehydrogenase']],
+        ['Respiration', 'Respiratory Quotient (RQ) for carbohydrates is:', '1.0', ['0.7', '0.9', '1.4']],
+        ['Plant Growth', 'Which plant hormone induces bolting in rosette plants?', 'Gibberellin', ['Auxin', 'Cytokinin', 'Abscisic acid']],
+        ['Plant Growth', 'Which gaseous PGR promotes fruit ripening?', 'Ethylene', ['Auxin', 'Gibberellic acid', 'Kinetin']],
+        ['Breathing & Exchange', 'Volume of air inspired or expired during normal respiration is:', 'Tidal Volume (~500 mL)', ['Residual Volume', 'Vital Capacity', 'Inspiratory Reserve Volume']],
+        ['Breathing & Exchange', 'Oxygen dissociation curve is:', 'Sigmoid', ['Hyperbolic', 'Linear', 'Parabolic']],
+        ['Body Fluids', 'Universal donor blood group (without antigens on RBC) is:', 'O negative', ['AB positive', 'A positive', 'B negative']],
+        ['Body Fluids', 'Pacemaker of the human heart is:', 'SA node', ['AV node', 'Bundle of His', 'Purkinje fibres']],
+        ['Excretory Products', 'Glomerular Filtration Rate (GFR) in a healthy individual is approx:', '125 mL/minute', ['50 mL/minute', '300 mL/minute', '500 mL/minute']],
+        ['Excretory Products', 'Which hormone promotes reabsorption of water from DCT and collecting duct?', 'ADH (Vasopressin)', ['Aldosterone', 'ANF', 'Renin']],
+        ['Locomotion', 'Total number of ribs in human body is:', '12 pairs (24)', ['10 pairs', '7 pairs', '14 pairs']],
+        ['Locomotion', 'The joint between atlas and axis vertebrae is:', 'Pivot joint', ['Hinge joint', 'Saddle joint', 'Gliding joint']],
+        ['Neural Control', 'During resting potential, the axonal membrane is more permeable to:', 'K+ ions', ['Na+ ions', 'Ca2+ ions', 'Negatively charged proteins']],
+        ['Neural Control', 'Organ of Corti is located on the:', 'Basilar membrane', ['Tectorial membrane', 'Reissner membrane', 'Tympanic membrane']],
+        ['Chemical Coord.', 'Which hormone is secreted by pineal gland to regulate diurnal rhythm?', 'Melatonin', ['Thymosin', 'Calcitonin', 'Glucagon']],
+        ['Chemical Coord.', 'Deficiency of ADH causes:', 'Diabetes insipidus', ['Diabetes mellitus', 'Addison disease', 'Graves disease']],
+        ['Sexual Repro. Plants', 'Filiform apparatus in synergids guides the entry of:', 'Pollen tube', ['Antipodal cells', 'Endosperm', 'Tapetum']],
+        ['Sexual Repro. Plants', 'Perisperm is the persistent:', 'Nucellus', ['Integument', 'Endosperm', 'Synergid']],
+        ['Sexual Repro. Plants', 'Example of false fruit where thalamus contributes to fruit formation:', 'Apple', ['Mango', 'Banana', 'Grapes']],
+        ['Human Repro.', 'Acrosome of sperm is modified from:', 'Golgi apparatus', ['Mitochondria', 'Endoplasmic reticulum', 'Centriole']],
+        ['Human Repro.', 'Human chorionic gonadotropin (hCG) is secreted by:', 'Placenta', ['Corpus luteum', 'Pituitary', 'Ovary']],
+        ['Repro. Health', 'Copper-releasing IUD (CuT) suppresses:', 'Sperm motility and fertilising capacity', ['Ovulation only', 'Implantation only', 'Spermatogenesis']],
+        ['Repro. Health', 'Saheli, a non-steroidal oral contraceptive pill, was developed at:', 'CDRI, Lucknow', ['ICMR, Delhi', 'AIIMS, Delhi', 'NIV, Pune']],
+        ['Inheritance', 'Multiple allelism is best exemplified in humans by:', 'ABO blood grouping', ['Skin colour', 'Phenylketonuria', 'Haemophilia']],
+        ['Inheritance', 'Trisomy of 21st chromosome causes:', 'Down syndrome', ['Klinefelter syndrome', 'Turner syndrome', 'Edward syndrome']],
+        ['Inheritance', 'Turner syndrome has the karyotype:', '45 with XO', ['47 with XXY', '47 with XXX', '46 with XY']],
+        ['Molecular Basis', 'In lac operon, lactose acts as an:', 'Inducer', ['Repressor', 'Corepressor', 'Operator']],
+        ['Molecular Basis', 'VNTR (Variable Number of Tandem Repeats) is used in:', 'DNA fingerprinting', ['PCR', 'Gel electrophoresis', 'ELISA']],
+        ['Molecular Basis', 'The unequivocal proof that DNA is genetic material came from:', 'Hershey and Chase', ['Griffith', 'Avery et al.', 'Meselson and Stahl']],
+        ['Evolution', 'Sweet potato (root) and potato (stem) are examples of:', 'Analogous organs', ['Homologous organs', 'Vestigial organs', 'Atavism']],
+        ['Evolution', 'Miller-Urey experiment simulated primitive Earth using CH4, NH3, H2 and:', 'Water vapour at 800°C', ['O2 at 100°C', 'CO2 at 25°C', 'N2 at 0°C']],
+        ['Human Health', 'Widal test is used for the diagnosis of:', 'Typhoid', ['Malaria', 'Pneumonia', 'AIDS']],
+        ['Human Health', 'Infective stage of Plasmodium for humans is:', 'Sporozoite', ['Gametocyte', 'Merozoite', 'Trophozoite']],
+        ['Human Health', 'Which immunoglobulin is abundant in colostrum?', 'IgA', ['IgG', 'IgM', 'IgE']],
+        ['Microbes', 'Statins, blood-cholesterol lowering agents, are produced by:', 'Monascus purpureus', ['Trichoderma polysporum', 'Aspergillus niger', 'Saccharomyces cerevisiae']],
+        ['Microbes', 'Cyclosporin A, an immunosuppressive agent, is obtained from:', 'Trichoderma polysporum', ['Penicillium notatum', 'Streptococcus', 'Bacillus thuringiensis']],
+        ['Microbes', 'BOD (Biochemical Oxygen Demand) is a measure of:', 'Organic matter in water', ['Dissolved O2 only', 'Heavy metals', 'pH of water']],
+        ['Biotech Principles', 'Molecular scissors used to cut DNA at specific sites are:', 'Restriction endonucleases', ['DNA ligases', 'Exonucleases', 'Reverse transcriptase']],
+        ['Biotech Principles', 'Taq polymerase used in PCR is isolated from:', 'Thermus aquaticus', ['Escherichia coli', 'Agrobacterium', 'Bacillus subtilis']],
+        ['Biotech Apps', 'Bt toxin is coded by which gene?', 'cry gene', ['nif gene', 'lac gene', 'trp gene']],
+        ['Biotech Apps', 'First clinical gene therapy was given in 1990 for deficiency of:', 'ADA (Adenosine deaminase)', ['Insulin', 'Growth hormone', 'Factor VIII']],
+        ['Biotech Apps', 'ELISA is based on the principle of:', 'Antigen-antibody interaction', ['DNA replication', 'PCR amplification', 'Centrifugation']],
+        ['Organisms & Pop.', 'Interaction where one species is harmed and the other is unaffected:', 'Amensalism (-, 0)', ['Commensalism (+, 0)', 'Mutualism (+, +)', 'Parasitism (+, -)']],
+        ['Organisms & Pop.', 'Verhulst-Pearl logistic growth equation is represented as:', 'dN/dt = rN((K-N)/K)', ['dN/dt = rN', 'Nt = N0 e^(rt)', 'S = CA^Z']],
+        ['Ecosystem', 'Primary productivity is expressed in terms of:', 'g m⁻² yr⁻¹ or kcal m⁻² yr⁻¹', ['kg/L', 'mol/m³', 'J/s']],
+        ['Ecosystem', 'Which pyramid is always upright in all ecosystems?', 'Pyramid of Energy', ['Pyramid of Biomass', 'Pyramid of Number', 'None of these']],
+        ['Biodiversity', 'Rivet Popper Hypothesis was proposed by:', 'Paul Ehrlich', ['Alexander von Humboldt', 'Edward Wilson', 'David Tilman']],
+        ['Biodiversity', 'Hotspots of biodiversity are regions with:', 'High species richness and high endemism', ['Low species richness', 'Only aquatic species', 'Zero human activity']],
+        ['Biodiversity', 'Ex-situ conservation includes:', 'Cryopreservation and seed banks', ['National parks', 'Biosphere reserves', 'Sacred groves']],
+        ['Biomolecules', 'Watson-Crick B-DNA has how many base pairs per helical turn?', '10 base pairs', ['12 base pairs', '8 base pairs', '20 base pairs']]
+      ];
+
+      // 41 unique Physics questions (total 45 with 4 phySeed)
+      const phyFacts = [
+        ['Units & Dimensions', 'The dimensional formula of Planck’s constant h is:', '[M L² T⁻¹]', ['[M L² T⁻²]', '[M L T⁻¹]', '[M L² T⁻³]']],
+        ['Kinematics', 'Slope of velocity-time graph represents:', 'Acceleration', ['Displacement', 'Distance', 'Momentum']],
+        ['Kinematics', 'At the highest point of a projectile trajectory, velocity and acceleration are:', 'Perpendicular (90°)', ['Parallel (0°)', 'Antiparallel (180°)', 'At 45°']],
+        ['Laws of Motion', 'Rocket propulsion works on the principle of conservation of:', 'Linear momentum', ['Angular momentum', 'Kinetic energy', 'Mass']],
+        ['Work & Energy', 'Area under Force-Displacement graph gives:', 'Work done', ['Impulse', 'Power', 'Momentum']],
+        ['Rotational Motion', 'Moment of inertia of a solid sphere of mass M and radius R about its diameter is:', '(2/5) MR²', ['(2/3) MR²', '(1/2) MR²', 'MR²']],
+        ['Rotational Motion', 'Angular momentum is conserved when net external:', 'Torque is zero', ['Force is zero', 'Work is zero', 'Velocity is constant']],
+        ['Gravitation', 'Escape velocity from the surface of Earth is approximately:', '11.2 km/s', ['7.9 km/s', '9.8 km/s', '16.5 km/s']],
+        ['Gravitation', 'Kepler’s second law (law of areas) is a consequence of conservation of:', 'Angular momentum', ['Energy', 'Linear momentum', 'Mass']],
+        ['Mechanical Prop.', 'Bulk modulus of a perfectly incompressible fluid is:', 'Infinite', ['Zero', 'Unity', 'Negative']],
+        ['Thermal Prop.', 'Wien’s displacement law relates peak wavelength λm and temperature T as:', 'λm T = constant', ['λm / T = constant', 'λm T² = constant', 'λm ∝ T']],
+        ['Thermodynamics', 'First law of thermodynamics is a statement of conservation of:', 'Energy', ['Mass', 'Momentum', 'Entropy']],
+        ['KTG', 'Average translational kinetic energy of an ideal gas molecule depends only on:', 'Absolute temperature', ['Pressure', 'Volume', 'Molar mass']],
+        ['Oscillations', 'Time period of a simple pendulum on an artificial satellite orbiting Earth is:', 'Infinite', ['Zero', '2 seconds', '1 second']],
+        ['Waves', 'Beats are produced due to superposition of two waves of slightly different:', 'Frequencies', ['Amplitudes', 'Velocities', 'Phases']],
+        ['Electrostatics', 'Electric field inside a uniformly charged hollow spherical shell is:', 'Zero', ['Constant non-zero', 'Proportional to r', 'Inversely proportional to r²']],
+        ['Electrostatics', 'SI unit of electric dipole moment is:', 'Coulomb-metre (C·m)', ['Volt-metre', 'Newton/Coulomb', 'Joule/Coulomb']],
+        ['Capacitance', 'Energy stored in a charged capacitor of capacitance C and potential V is:', '½ CV²', ['CV²', '½ QV²', 'Q²C']],
+        ['Current Electricity', 'Kirchhoff’s junction rule is based on conservation of:', 'Electric charge', ['Energy', 'Momentum', 'Mass']],
+        ['Moving Charges', 'A charged particle moving parallel to a uniform magnetic field experiences:', 'Zero magnetic force', ['Maximum force', 'Circular path', 'Helical path']],
+        ['Magnetism', 'Susceptibility (χ) for a diamagnetic substance is:', 'Small and negative', ['Small and positive', 'Large and positive', 'Zero']],
+        ['EMI', 'Lenz’s law is a direct consequence of conservation of:', 'Energy', ['Charge', 'Angular momentum', 'Mass']],
+        ['Alternating Current', 'Power factor (cos φ) of a purely inductive AC circuit is:', 'Zero', ['1', '0.5', 'Infinite']],
+        ['EM Waves', 'Speed of electromagnetic waves in vacuum is given by:', '1 / √(μ₀ε₀)', ['√(μ₀ε₀)', 'μ₀ε₀', '1 / (μ₀ε₀)']],
+        ['Ray Optics', 'Optical fibres work on the phenomenon of:', 'Total internal reflection', ['Diffraction', 'Polarization', 'Scattering']],
+        ['Ray Optics', 'Power of a convex lens of focal length 25 cm is:', '+4 D', ['+2 D', '-4 D', '+0.25 D']],
+        ['Wave Optics', 'Phenomenon that proves light is a transverse wave is:', 'Polarization', ['Interference', 'Diffraction', 'Refraction']],
+        ['Dual Nature', 'Slope of stopping potential vs frequency graph in photoelectric effect equals:', 'h / e', ['h × e', 'e / h', 'h']],
+        ['Atoms', 'Radius of nth Bohr orbit in hydrogen atom is proportional to:', 'n²', ['n', '1/n', '1/n²']],
+        ['Nuclei', 'Nuclear forces between two nucleons are:', 'Short-range and charge-independent', ['Long-range', 'Strictly repulsive', 'Gravitational in nature']],
+        ['Semiconductors', 'In a p-n junction diode, the depletion region contains:', 'Immobile ions', ['Free electrons only', 'Free holes only', 'Neutral atoms only']],
+        ['Semiconductors', 'Which logic gate produces high (1) output only when all inputs are high (1)?', 'AND gate', ['OR gate', 'NAND gate', 'XOR gate']]
+      ];
+      // Add 9 distinct numerical Physics problems
+      for (let k = 1; k <= 9; k++) {
+        const r = k * 2;
+        const i = k + 1;
+        const v = r * i;
+        phyFacts.push([
+          'Current Electricity',
+          `A resistor of ${r} Ω carries a steady current of ${i} A. The potential difference across it is:`,
+          `${v} V`,
+          [`${v + 2} V`, `${r + i} V`, `${v * 2} V`]
+        ]);
+      }
+
+      // 41 unique Chemistry questions (total 45 with 4 chemSeed)
+      const chemFacts = [
+        ['Basic Concepts', 'Number of moles in 36 g of H2O (Molar mass = 18 g/mol) is:', '2 moles', ['1 mole', '3 moles', '4 moles']],
+        ['Atomic Structure', 'Maximum number of electrons in a subshell with azimuthal quantum number l is:', '2(2l + 1)', ['2l + 1', 'l²', '2n²']],
+        ['Atomic Structure', 'Which quantum number determines the orientation of an orbital in space?', 'Magnetic quantum number (m)', ['Principal (n)', 'Azimuthal (l)', 'Spin (s)']],
+        ['Periodicity', 'Which element has the highest negative electron gain enthalpy?', 'Chlorine (Cl)', ['Fluorine (F)', 'Bromine (Br)', 'Oxygen (O)']],
+        ['Chemical Bonding', 'Shape of SF6 molecule according to VSEPR theory is:', 'Octahedral', ['Tetrahedral', 'Trigonal bipyramidal', 'Square planar']],
+        ['Chemical Bonding', 'Bond order of N2 molecule according to MOT is:', '3', ['2', '2.5', '1.5']],
+        ['Chemical Bonding', 'Hybridization of central carbon in ethyne (C2H2) is:', 'sp', ['sp²', 'sp³', 'sp³d']],
+        ['Thermodynamics', 'For an isothermal process of an ideal gas, which quantity is zero?', 'ΔU (Internal energy change)', ['q (Heat)', 'W (Work)', 'ΔS (Entropy)']],
+        ['Equilibrium', 'Adding an inert gas at constant volume to an equilibrium mixture:', 'Has no effect on equilibrium', ['Shifts forward', 'Shifts backward', 'Doubles Kp']],
+        ['Equilibrium', 'Conjugate base of NH4+ is:', 'NH3', ['NH2⁻', 'N2H4', 'OH⁻']],
+        ['Redox Reactions', 'Oxidation state of Mn in KMnO4 is:', '+7', ['+6', '+4', '+2']],
+        ['Redox Reactions', 'Oxidation state of Cr in K2Cr2O7 is:', '+6', ['+7', '+3', '+4']],
+        ['Solutions', 'Colligative property best suited for determining molar mass of proteins is:', 'Osmotic pressure', ['Boiling point elevation', 'Freezing point depression', 'Relative lowering of VP']],
+        ['Electrochemistry', 'During electrolysis of molten NaCl, the product obtained at cathode is:', 'Sodium metal (Na)', ['Chlorine gas (Cl2)', 'Hydrogen gas (H2)', 'NaOH']],
+        ['Chemical Kinetics', 'For a first-order reaction, half-life (t1/2) is:', 'Independent of initial concentration', ['Proportional to [R]0', 'Inversely proportional to [R]0', 'Zero']],
+        ['Chemical Kinetics', 'Unit of rate constant for a zero-order reaction is:', 'mol L⁻¹ s⁻¹', ['s⁻¹', 'L mol⁻¹ s⁻¹', 'L² mol⁻² s⁻¹']],
+        ['d & f Block', 'Lanthanoid contraction is primarily caused by poor shielding of:', '4f electrons', ['5d electrons', '6s electrons', '3p electrons']],
+        ['Coordination Comp.', 'Coordination number of Fe in [Fe(CN)6]4- is:', '6', ['4', '2', '8']],
+        ['Coordination Comp.', 'According to IUPAC, [Ni(CO)4] is named:', 'Tetracarbonylnickel(0)', ['Nickel tetracarbonate', 'Tetracarbonylnickel(II)', 'Nickel carbonyl']],
+        ['GOC', 'Inductive effect involves permanent displacement of:', 'Sigma (σ) electrons', ['Pi (π) electrons', 'Lone pair only', 'Protons']],
+        ['Hydrocarbons', 'Ozonolysis of ethene followed by Zn/H2O gives:', 'Methanal (HCHO)', ['Ethanal', 'Methanol', 'Ethanoic acid']],
+        ['Haloalkanes', 'Order of reactivity of alkyl halides towards SN2 reaction is:', '1° > 2° > 3°', ['3° > 2° > 1°', '2° > 3° > 1°', '3° > 1° > 2°']],
+        ['Alcohols & Phenols', 'Lucas reagent is a mixture of concentrated HCl and:', 'Anhydrous ZnCl2', ['AlCl3', 'FeCl3', 'CuSO4']],
+        ['Aldehydes & Ketones', 'Reagent used to distinguish acetaldehyde from benzaldehyde is:', 'Fehling’s solution', ['Tollens’ reagent', '2,4-DNP', 'Lucas reagent']],
+        ['Aldehydes & Ketones', 'Aldol condensation occurs in aldehydes/ketones having:', 'At least one α-hydrogen', ['No α-hydrogen', 'Only aromatic ring', 'Carboxylic group']],
+        ['Amines', 'Carbylamine test (isocyanide test) is given only by:', 'Primary (1°) amines', ['Secondary (2°) amines', 'Tertiary (3°) amines', 'Quaternary salts']],
+        ['Amines', 'Hinsberg’s reagent is:', 'Benzenesulphonyl chloride', ['Acetyl chloride', 'Benzoyl chloride', 'Thionyl chloride']],
+        ['Biomolecules Chem', 'Deficiency of Vitamin C (ascorbic acid) causes:', 'Scurvy', ['Rickets', 'Beri-beri', 'Night blindness']],
+        ['p-Block', 'Which noble gas is most abundant in Earth’s atmosphere?', 'Argon (Ar)', ['Helium (He)', 'Neon (Ne)', 'Xenon (Xe)']],
+        ['p-Block', 'Shape of XeF4 according to VSEPR theory is:', 'Square planar', ['Tetrahedral', 'Octahedral', 'See-saw']],
+        ['s-Block', 'Which alkali metal exhibits diagonal relationship with Magnesium (Mg)?', 'Lithium (Li)', ['Sodium (Na)', 'Potassium (K)', 'Caesium (Cs)']],
+        ['Environmental', 'Photochemical smog is primarily formed in the presence of sunlight by:', 'NO2 and unburnt hydrocarbons', ['SO2 and soot', 'CO2 and CH4', 'CFCs only']],
+        ['Surface Chem', 'Tyndall effect is observed in:', 'Colloidal solutions', ['True solutions', 'Pure water', 'Gas mixtures']]
+      ];
+      // Add 8 distinct numerical pH / half-life Chemistry problems
+      for (let p = 1; p <= 8; p++) {
+        chemFacts.push([
+          'Equilibrium',
+          `The pH of an aqueous solution having [H+] = 10^-${p} M at 298 K is:`,
+          `${p}`,
+          [`${14 - p}`, `${p + 1}`, `${Math.max(1, p - 1)}`]
+        ]);
+      }
+
+      const toObj = (arr, subj, startNum) => arr.map((item, idx) => {
+        const [ch, q, correctOpt, wrongOpts] = item;
+        const pos = (idx * 3 + startNum) % 4;
+        const opts = [...wrongOpts];
+        opts.splice(pos, 0, correctOpt);
+        return {
+          id: `m_${subj.slice(0, 3).toLowerCase()}_${startNum + idx}`,
+          num: startNum + idx,
+          subject: subj,
+          chapter: ch,
+          q,
+          options: opts,
+          ans: pos
+        };
+      });
+
+      const bioList = [
+        ...bioSeed.map((q, i) => ({ ...q, id: `m_bio_${i + 1}`, num: i + 1 })),
+        ...toObj(bioFacts.slice(0, 90 - bioSeed.length), 'Biology', bioSeed.length + 1)
+      ];
+      const phyList = [
+        ...phySeed.map((q, i) => ({ ...q, id: `m_phy_${91 + i}`, num: 91 + i })),
+        ...toObj(phyFacts.slice(0, 45 - phySeed.length), 'Physics', 91 + phySeed.length)
+      ];
+      const chemList = [
+        ...chemSeed.map((q, i) => ({ ...q, id: `m_chem_${136 + i}`, num: 136 + i })),
+        ...toObj(chemFacts.slice(0, 45 - chemSeed.length), 'Chemistry', 136 + chemSeed.length)
+      ];
+
+      return [...bioList, ...phyList, ...chemList];
+    })();
+
     const NCERT_NOTES = [
       { id: 'n1', subject: 'Biology', chapter: 'Cell Cycle & Division', isPro: false, points: ['Interphase = G1 + S (DNA replication) + G2', 'Mitosis: Equational division; Meiosis: Reductional division', 'Crossing over occurs in Pachytene via Recombinase'] },
       { id: 'n2', subject: 'Physics', chapter: 'Current Electricity', isPro: false, points: ['Drift velocity: vd = (eE/m)τ', 'Wheatstone bridge balanced: P/Q = R/S', 'Kirchhoff Junction Rule = Charge conservation; Loop Rule = Energy conservation'] },
@@ -543,6 +779,8 @@
       userAnswers: {}, // practice mode answers
       mockAnswers: {}, // mock test & OMR answers
       mockView: 'paper', // 'paper' | 'omr'
+      mockSubject: 'Biology',
+      mockPage: 0,
       mockSecondsLeft: 180 * 60,
       mockSubmitted: false,
       chapterStats: {
@@ -812,6 +1050,32 @@
       renderMock();
     });
 
+    const MOCK_PAGE_SIZE = 15;
+
+    document.querySelectorAll('.msect-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mockSubject = btn.dataset.msect;
+        state.mockPage = 0;
+        renderMock();
+      });
+    });
+
+    document.getElementById('mockPrevPageBtn').addEventListener('click', () => {
+      if (state.mockPage > 0) {
+        state.mockPage -= 1;
+        renderMock();
+      }
+    });
+
+    document.getElementById('mockNextPageBtn').addEventListener('click', () => {
+      const totalInSubj = MOCK_QUESTIONS.filter(q => q.subject === state.mockSubject).length;
+      const maxPage = Math.ceil(totalInSubj / MOCK_PAGE_SIZE) - 1;
+      if (state.mockPage < maxPage) {
+        state.mockPage += 1;
+        renderMock();
+      }
+    });
+
     function renderMock() {
       startMockTimer();
       const paperBtn = document.getElementById('mockViewPaperBtn');
@@ -823,22 +1087,36 @@
         ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm'
         : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
 
+      document.querySelectorAll('.msect-btn').forEach(b => {
+        const act = b.dataset.msect === state.mockSubject;
+        b.className = act
+          ? 'msect-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0'
+          : 'msect-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700 shrink-0';
+      });
+
+      const subjQs = MOCK_QUESTIONS.filter(q => q.subject === state.mockSubject);
+      const startIdx = state.mockPage * MOCK_PAGE_SIZE;
+      const pageQs = subjQs.slice(startIdx, startIdx + MOCK_PAGE_SIZE);
+      if (pageQs.length > 0) {
+        document.getElementById('mockPageInfo').textContent = `Q${pageQs[0].num} - Q${pageQs[pageQs.length - 1].num} (${state.mockSubject})`;
+      }
+
       const container = document.getElementById('mockContainer');
-      document.getElementById('mockTotalCount').textContent = QUESTION_BANK.length;
+      document.getElementById('mockTotalCount').textContent = MOCK_QUESTIONS.length;
       document.getElementById('mockAttemptedCount').textContent = Object.keys(state.mockAnswers).length;
 
       if (state.mockView === 'omr') {
         container.innerHTML = `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-              <span class="text-xs font-bold text-slate-700">DIGITAL OMR SHEET</span>
+              <span class="text-xs font-bold text-slate-700">DIGITAL OMR SHEET (180 Qs)</span>
               <span class="text-[11px] text-slate-500">गोले पर टैप करें</span>
             </div>
-            ${QUESTION_BANK.map((q, idx) => {
+            ${pageQs.map(q => {
               const sel = state.mockAnswers[q.id];
               return `
                 <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
-                  <span class="text-xs font-bold text-slate-700 w-10">Q.${idx + 1}</span>
+                  <span class="text-xs font-bold text-slate-700 w-12">Q.${q.num}</span>
                   <div class="flex gap-3">
                     ${[0, 1, 2, 3].map(oi => `
                       <button data-qid="${q.id}" data-oi="${oi}" class="omr-bubble ${sel === oi ? 'selected' : ''}">
@@ -864,12 +1142,12 @@
           });
         });
       } else {
-        container.innerHTML = QUESTION_BANK.map((q, idx) => {
+        container.innerHTML = pageQs.map(q => {
           const sel = state.mockAnswers[q.id];
           return `
             <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
               <div class="flex justify-between text-[10px] font-bold text-slate-500">
-                <span>Q${idx + 1} • ${q.subject}</span>
+                <span>Q${q.num} • ${q.subject} • ${q.chapter}</span>
                 <span>+4 / -1</span>
               </div>
               <p class="text-xs font-semibold text-slate-800">${q.q}</p>
@@ -896,14 +1174,14 @@
 
     document.getElementById('submitMockBtn').addEventListener('click', () => {
       let correct = 0, wrong = 0, unattempted = 0;
-      QUESTION_BANK.forEach(q => {
+      MOCK_QUESTIONS.forEach(q => {
         const ans = state.mockAnswers[q.id];
         if (ans === undefined) unattempted++;
         else if (ans === q.ans) correct++;
         else wrong++;
       });
-      const rawScore = (correct * 4) - wrong;
-      const scaled720 = Math.max(0, Math.round((rawScore / (QUESTION_BANK.length * 4)) * 720));
+      const rawScore = Math.max(0, (correct * 4) - wrong);
+      const scaled720 = rawScore;
       state.mockSubmitted = true;
       if (state.bestMockScore === null || scaled720 > state.bestMockScore) {
         state.bestMockScore = scaled720;
@@ -915,7 +1193,7 @@
       resCard.innerHTML = `
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-emerald-800">Mock Test Result</h3>
-          <span class="text-lg font-extrabold text-indigo-700">${rawScore}/${QUESTION_BANK.length * 4} (Scaled: ${scaled720}/720)</span>
+          <span class="text-lg font-extrabold text-indigo-700">${rawScore} / 720</span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center text-xs">
           <div class="bg-emerald-50 p-2 rounded-xl text-emerald-800 font-bold">Correct: ${correct}</div>
@@ -1132,6 +1410,7 @@
   </script>
 </body>
 </html>
+
 
 
 
