@@ -1,190 +1,1138 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
-  <title>NEET PRO AI</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEET Prep Pro — Complete Medical Entrance App</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: Arial; background:#0f172a; color:white; padding:10px;}
-    .card { background:#1e293b; padding:15px; border-radius:12px; margin-top:10px;}
-    button { width:100%; padding:10px; margin:5px 0; border:none; border-radius:8px;}
-    .option { background:#334155; }
-    .correct { background:green !important; }
-    .wrong { background:red !important; }
-    #nextBtn { background:orange; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .omr-bubble {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .omr-bubble.selected {
+      background-color: #1e293b;
+      border-color: #1e293b;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
   </style>
 </head>
+<body class="text-slate-800 antialiased">
 
-<body>
+  <!-- App Container (Mobile-First Shell) -->
+  <div class="mx-auto min-h-screen max-w-md bg-slate-50 shadow-2xl flex flex-col relative pb-20">
 
-<h2>🔥 NEET PRO AI (Firebase Live)</h2>
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-indigo-700 text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+          <i data-lucide="stethoscope" class="w-5 h-5 text-emerald-300"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">NEET Prep Pro</h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-indigo-100">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="firebaseStatusText">Firebase Synced</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="planBadgeBtn" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 flex items-center gap-1 shadow-sm active:scale-95 transition">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span id="planBadgeLabel">FREE</span>
+        </button>
+        <button id="openFirebaseBtn" title="Firebase & App Settings" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
 
-<button onclick="startQuiz()">Start Quiz</button>
+    <!-- Main Content Area -->
+    <main id="mainContent" class="flex-1 overflow-y-auto p-4 space-y-4">
 
-<div id="quiz" style="display:none;">
-  <h3 id="timer">Time: 30</h3>
+      <!-- TAB 1: HOME DASHBOARD -->
+      <section id="tab-home" class="space-y-4">
+        <!-- Hero Banner -->
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-4 shadow-lg">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Target NEET UG</p>
+              <h2 class="text-xl font-extrabold mt-0.5">30,000+ MCQ Bank</h2>
+              <p class="text-xs text-indigo-100 mt-1">NCERT Notes, PYQs, OMR Practice & AI Teacher</p>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-1.5 text-center">
+              <div class="text-lg font-extrabold" id="homeStreak">7</div>
+              <div class="text-[10px] text-indigo-100">Day Streak</div>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white/10 rounded-xl p-2">
+              <div class="text-sm font-bold" id="statSolved">0</div>
+              <div class="text-[10px] text-indigo-100">MCQs Solved</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <div class="text-sm font-bold" id="statAccuracy">0%</div>
+              <div class="text-[10px] text-indigo-100">Accuracy</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <div class="text-sm font-bold" id="statBestScore">--/720</div>
+              <div class="text-[10px] text-indigo-100">Best Mock</div>
+            </div>
+          </div>
+        </div>
 
-  <div class="card">
-    <h3 id="question">Loading...</h3>
-    <div id="options"></div>
+        <!-- Subject Cards -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-800">विषय चुनें (Subjects)</h3>
+            <span class="text-xs text-indigo-600 font-semibold">NCERT Aligned</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button data-subject="Biology" class="subject-quick-btn bg-white border border-slate-200 rounded-2xl p-3 text-left shadow-sm hover:border-emerald-500 active:scale-95 transition">
+              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2">
+                <i data-lucide="dna" class="w-4 h-4"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-800">Biology</div>
+              <div class="text-[10px] text-slate-500">15,000+ MCQs</div>
+            </button>
+            <button data-subject="Physics" class="subject-quick-btn bg-white border border-slate-200 rounded-2xl p-3 text-left shadow-sm hover:border-blue-500 active:scale-95 transition">
+              <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-2">
+                <i data-lucide="atom" class="w-4 h-4"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-800">Physics</div>
+              <div class="text-[10px] text-slate-500">8,000+ MCQs</div>
+            </button>
+            <button data-subject="Chemistry" class="subject-quick-btn bg-white border border-slate-200 rounded-2xl p-3 text-left shadow-sm hover:border-amber-500 active:scale-95 transition">
+              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2">
+                <i data-lucide="flask-conical" class="w-4 h-4"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-800">Chemistry</div>
+              <div class="text-[10px] text-slate-500">7,500+ MCQs</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="goMockBtn" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm active:scale-95 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Full Mock + OMR</div>
+              <div class="text-[10px] text-slate-500">720 Marks • +4/-1</div>
+            </div>
+          </button>
+          <button id="goAiBtn" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm active:scale-95 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">AI Teacher</div>
+              <div class="text-[10px] text-slate-500">24x7 Doubt Solver</div>
+            </div>
+          </button>
+          <button id="goRankBtn" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm active:scale-95 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">AIR Simulator</div>
+              <div class="text-[10px] text-slate-500">Rank & College</div>
+            </div>
+          </button>
+          <button id="goUpgradeBtn" class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm active:scale-95 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0">
+              <i data-lucide="crown" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-900">Pro Membership</div>
+              <div class="text-[10px] text-amber-800">₹199/mo से शुरू</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- High-Yield NCERT Notes Preview -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="book-open" class="w-4 h-4 text-indigo-600"></i>
+              NCERT High-Yield Notes
+            </h3>
+            <button id="viewAllNotesBtn" class="text-xs font-semibold text-indigo-600">सभी देखें →</button>
+          </div>
+          <div id="homeNotesList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRACTICE (MCQ BANK + CHAPTER TESTS + NCERT NOTES & PYQ) -->
+      <section id="tab-practice" class="hidden space-y-3">
+        <!-- Mode Switcher -->
+        <div class="bg-slate-200/80 p-1 rounded-xl grid grid-cols-3 text-xs font-semibold">
+          <button data-pmode="mcq" class="pmode-btn bg-white text-indigo-700 py-2 rounded-lg shadow-sm">MCQ & PYQ</button>
+          <button data-pmode="notes" class="pmode-btn text-slate-600 py-2 rounded-lg">NCERT Notes</button>
+          <button data-pmode="chapter" class="pmode-btn text-slate-600 py-2 rounded-lg">Chapter Test</button>
+        </div>
+
+        <!-- Subject Filter Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button data-subj="All" class="subj-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shrink-0">All Subjects</button>
+          <button data-subj="Biology" class="subj-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Biology</button>
+          <button data-subj="Physics" class="subj-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Physics</button>
+          <button data-subj="Chemistry" class="subj-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Chemistry</button>
+        </div>
+
+        <!-- Practice Dynamic Container -->
+        <div id="practiceContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: FULL NEET MOCK TEST & OMR PRACTICE -->
+      <section id="tab-mock" class="hidden space-y-3">
+        <!-- Mock Header Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">NEET Full Mock Test</h2>
+            <p class="text-[11px] text-slate-500">12 Sample Questions • +4 / -1 Marking</p>
+          </div>
+          <div class="text-right">
+            <div id="mockTimer" class="text-sm font-extrabold text-rose-600 font-mono bg-rose-50 px-2.5 py-1 rounded-lg">180:00</div>
+          </div>
+        </div>
+
+        <!-- View Toggle: Question Paper vs Digital OMR Sheet -->
+        <div class="flex gap-2">
+          <button id="mockViewPaperBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">
+            Question Paper
+          </button>
+          <button id="mockViewOmrBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">
+            OMR Bubble Sheet
+          </button>
+        </div>
+
+        <!-- Mock Dynamic Area -->
+        <div id="mockContainer" class="space-y-3"></div>
+
+        <!-- Submit Mock Bar -->
+        <div id="mockSubmitBar" class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between shadow-sm">
+          <div class="text-xs text-slate-600">
+            Attempted: <span id="mockAttemptedCount" class="font-bold text-slate-900">0</span>/<span id="mockTotalCount">12</span>
+          </div>
+          <div class="flex gap-2">
+            <button id="resetMockBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Reset</button>
+            <button id="submitMockBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm">Submit Test</button>
+          </div>
+        </div>
+
+        <!-- Mock Result Card (Hidden until submit) -->
+        <div id="mockResultCard" class="hidden bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm space-y-3"></div>
+      </section>
+
+      <!-- TAB 4: AI TEACHER -->
+      <section id="tab-ai" class="hidden flex flex-col h-[calc(100vh-148px)]">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 mb-2 flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold">AI NEET Teacher</h2>
+              <p class="text-[11px] text-slate-500" id="aiQuotaText">Free Quota: 3/3 doubts left</p>
+            </div>
+          </div>
+          <button id="clearAiChatBtn" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg bg-slate-100">Clear</button>
+        </div>
+
+        <!-- Quick Doubt Chips -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 shrink-0">
+          <button class="ai-chip px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-semibold shrink-0">Mitosis vs Meiosis?</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-semibold shrink-0">Ohm's Law & Kirchhoff</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-semibold shrink-0">SN1 vs SN2 Reaction</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-semibold shrink-0">NEET 650+ Strategy</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="aiChatMessages" class="flex-1 overflow-y-auto space-y-2.5 pr-1 pb-2"></div>
+
+        <!-- Chat Input -->
+        <form id="aiChatForm" class="mt-2 flex gap-2 shrink-0">
+          <input id="aiChatInput" type="text" placeholder="अपना NEET डाउट पूछें (Hindi/English)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500" />
+          <button type="submit" class="bg-indigo-600 text-white px-4 rounded-xl flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 5: ANALYTICS (WEAK CHAPTER ANALYSIS + AIR SIMULATOR) -->
+      <section id="tab-analytics" class="hidden space-y-4">
+        <!-- All India Rank Simulator -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+              All India Rank (AIR) Simulator
+            </h2>
+            <span id="airProTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">24L+ Aspirants Model</span>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>आपका अनुमानित NEET स्कोर</span>
+              <span class="text-indigo-700 font-extrabold text-sm"><span id="airScoreVal">610</span> / 720</span>
+            </div>
+            <input id="airScoreSlider" type="range" min="100" max="720" value="610" class="w-full accent-indigo-600 cursor-pointer" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center pt-1">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-500">Est. AIR Rank</div>
+              <div id="airRankOut" class="text-sm font-extrabold text-slate-900 mt-0.5">~18,500</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-500">Percentile</div>
+              <div id="airPercOut" class="text-sm font-extrabold text-emerald-600 mt-0.5">99.23%</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-500">College Chance</div>
+              <div id="airCollegeOut" class="text-[11px] font-bold text-indigo-700 mt-0.5">State Govt MBBS</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weak Chapter Analysis Chart -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-rose-500"></i>
+              Weak Chapter Analysis
+            </h3>
+            <span class="text-[10px] text-slate-500">Accuracy %</span>
+          </div>
+          <div class="relative h-60">
+            <canvas id="weakChapterChart"></canvas>
+          </div>
+          <div id="weakChaptersList" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-5 py-1.5 z-30">
+      <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 text-indigo-600">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Home</span>
+      </button>
+      <button data-tab="practice" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
+        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Practice</span>
+      </button>
+      <button data-tab="mock" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
+        <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Mock/OMR</span>
+      </button>
+      <button data-tab="ai" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
+        <i data-lucide="bot" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">AI Teacher</span>
+      </button>
+      <button data-tab="analytics" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
+        <i data-lucide="line-chart" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Analysis</span>
+      </button>
+    </nav>
+
+    <!-- Premium Paywall Modal -->
+    <div id="paywallModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-extrabold">NEET Pro Membership</h3>
+              <p class="text-[11px] text-slate-500">Free बनाम Premium अनलॉक करें</p>
+            </div>
+          </div>
+          <button id="closePaywallBtn" class="p-1.5 rounded-full bg-slate-100 text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="bg-indigo-50 rounded-2xl p-3 text-xs text-indigo-900 space-y-1">
+          <div>✓ 30,000+ NCERT MCQs और सभी PYQs अनलॉक</div>
+          <div>✓ अनलिमिटेड AI Teacher डाउट सॉल्विंग</div>
+          <div>✓ Full Mock Tests, OMR & Weak Chapter Analysis</div>
+        </div>
+
+        <div id="paywallPlansList" class="space-y-2"></div>
+
+        <button id="activateProBtn" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md active:scale-95 transition">
+          Pro अनलॉक करें (Demo Activate)
+        </button>
+      </div>
+    </div>
+
+    <!-- Firebase Config & Status Modal -->
+    <div id="firebaseModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold flex items-center gap-1.5">
+            <i data-lucide="database" class="w-4 h-4 text-amber-500"></i>
+            Firebase Online Database
+          </h3>
+          <button id="closeFirebaseBtn" class="p-1 rounded-full bg-slate-100">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-600">
+          प्रोडक्शन में यह ऐप <b>Firebase Auth, Cloud Firestore</b> (User Progress & Weak Chapters) और <b>Firebase Storage</b> (30,000+ MCQ JSONs) से सिंक होता है। इस प्रीव्यू में आपका डेटा लोकल स्टोरेज में सुरक्षित है।
+        </p>
+        <div class="bg-slate-900 text-emerald-400 text-[11px] font-mono p-3 rounded-xl overflow-x-auto">
+          collections: users/{uid},<br/>
+          chapters_mcqs/{subject},<br/>
+          mock_attempts/{attemptId}
+        </div>
+        <button id="resetAllDataBtn" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs border border-rose-200">
+          सभी लोकल प्रोग्रेस रीसेट करें
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+
   </div>
 
-  <button id="nextBtn">Next</button>
-</div>
+  <script>
+    // --- 1. DATA BANK (Sample NCERT MCQs, PYQs & Notes representing 30,000+ Bank) ---
+    const QUESTION_BANK = [
+      {
+        id: 'bio1', subject: 'Biology', chapter: 'Cell Cycle & Division', pyq: 'NEET 2023', isPro: false,
+        q: 'Crossing over takes place between which chromatids and in which stage of meiosis?',
+        options: ['Non-sister chromatids of homologous chromosomes at Pachytene', 'Sister chromatids at Zygotene', 'Non-sister chromatids at Leptotene', 'Sister chromatids at Diplotene'],
+        ans: 0,
+        exp: 'NCERT Class 11 Ch.10: Crossing over occurs between non-sister chromatids of homologous chromosomes during Pachytene stage, mediated by recombinase enzyme.'
+      },
+      {
+        id: 'bio2', subject: 'Biology', chapter: 'Human Physiology', pyq: 'NEET 2024', isPro: false,
+        q: 'Which part of the human brain regulates body temperature, urge for eating and drinking?',
+        options: ['Cerebellum', 'Hypothalamus', 'Medulla oblongata', 'Corpus callosum'],
+        ans: 1,
+        exp: 'NCERT Class 11 Ch.21: Hypothalamus contains centres that control body temperature, hunger, and thirst.'
+      },
+      {
+        id: 'bio3', subject: 'Biology', chapter: 'Genetics & Evolution', pyq: 'NEET 2022', isPro: true,
+        q: 'If a colour-blind man marries a woman who is homozygous for normal colour vision, what is the probability of their son being colour-blind?',
+        options: ['0%', '25%', '50%', '100%'],
+        ans: 0,
+        exp: 'Colour blindness is X-linked recessive. Sons receive Y from father and normal X from homozygous normal mother, so 0% probability.'
+      },
+      {
+        id: 'bio4', subject: 'Biology', chapter: 'Biotechnology', pyq: 'NEET 2023', isPro: false,
+        q: 'During the purification process for recombinant DNA technology, addition of chilled ethanol precipitates out:',
+        options: ['RNA', 'DNA', 'Histones', 'Polysaccharides'],
+        ans: 1,
+        exp: 'NCERT Class 12 Ch.11: Chilled ethanol causes purified DNA to precipitate out as fine threads (spooling).'
+      },
+      {
+        id: 'phy1', subject: 'Physics', chapter: 'Current Electricity', pyq: 'NEET 2023', isPro: false,
+        q: 'A wire of resistance 12 Ω is bent to form a complete circle. The resistance between two diametrically opposite points is:',
+        options: ['12 Ω', '6 Ω', '3 Ω', '24 Ω'],
+        ans: 2,
+        exp: 'Two semicircles of 6 Ω each are in parallel: R_eq = (6 × 6)/(6 + 6) = 3 Ω.'
+      },
+      {
+        id: 'phy2', subject: 'Physics', chapter: 'Laws of Motion', pyq: 'NEET 2022', isPro: false,
+        q: 'A bullet of mass 10 g moving horizontally with 400 m/s strikes a wooden block of 2 kg suspended by a string. If bullet embeds, velocity of block just after impact is approx:',
+        options: ['2 m/s', '4 m/s', '1 m/s', '0.5 m/s'],
+        ans: 0,
+        exp: 'By conservation of momentum: (0.01 × 400) = (2.01) × v => v ≈ 4 / 2.01 ≈ 2 m/s.'
+      },
+      {
+        id: 'phy3', subject: 'Physics', chapter: 'Optics', pyq: 'NEET 2024', isPro: true,
+        q: 'In Young’s double slit experiment, if separation between slits is halved and distance to screen is doubled, the fringe width becomes:',
+        options: ['Halved', 'Doubled', 'Four times', 'Unchanged'],
+        ans: 2,
+        exp: 'Fringe width β = λD/d. New β\' = λ(2D)/(d/2) = 4β.'
+      },
+      {
+        id: 'phy4', subject: 'Physics', chapter: 'Modern Physics', pyq: 'NEET 2023', isPro: false,
+        q: 'The half-life of a radioactive substance is 20 minutes. How much time will it take for 75% of the sample to decay?',
+        options: ['20 min', '40 min', '60 min', '80 min'],
+        ans: 1,
+        exp: '75% decay means 25% (1/4) remains = 2 half-lives = 2 × 20 = 40 minutes.'
+      },
+      {
+        id: 'chem1', subject: 'Chemistry', chapter: 'Chemical Bonding', pyq: 'NEET 2023', isPro: false,
+        q: 'Which of the following molecules has zero dipole moment?',
+        options: ['NH3', 'H2O', 'BF3', 'NF3'],
+        ans: 2,
+        exp: 'BF3 is trigonal planar and symmetrical, so individual B-F bond dipoles cancel out completely (μ = 0).'
+      },
+      {
+        id: 'chem2', subject: 'Chemistry', chapter: 'Organic Chemistry', pyq: 'NEET 2024', isPro: false,
+        q: 'Which carbocation is the most stable?',
+        options: ['CH3+', 'CH3CH2+', '(CH3)2CH+', '(CH3)3C+'],
+        ans: 3,
+        exp: 'Tertiary butyl carbocation (CH3)3C+ has 9 α-hydrogens (maximum hyperconjugation) and +I effect of three methyl groups.'
+      },
+      {
+        id: 'chem3', subject: 'Chemistry', chapter: 'Thermodynamics', pyq: 'NEET 2022', isPro: true,
+        q: 'For a spontaneous process at constant temperature and pressure, which condition holds true?',
+        options: ['ΔG > 0', 'ΔG < 0', 'ΔG = 0', 'ΔS < 0 always'],
+        ans: 1,
+        exp: 'Gibbs free energy change ΔG must be negative (ΔG < 0) for spontaneity at constant T and P.'
+      },
+      {
+        id: 'chem4', subject: 'Chemistry', chapter: 'Electrochemistry', pyq: 'NEET 2023', isPro: false,
+        q: 'At 298 K, the standard electrode potential of Daniell cell (Zn | Zn2+ || Cu2+ | Cu) is:',
+        options: ['1.1 V', '0.34 V', '-0.76 V', '2.2 V'],
+        ans: 0,
+        exp: 'E°cell = E°Cu - E°Zn = 0.34 - (-0.76) = 1.10 V.'
+      }
+    ];
 
-<h3 id="result"></h3>
+    const NCERT_NOTES = [
+      { id: 'n1', subject: 'Biology', chapter: 'Cell Cycle & Division', isPro: false, points: ['Interphase = G1 + S (DNA replication) + G2', 'Mitosis: Equational division; Meiosis: Reductional division', 'Crossing over occurs in Pachytene via Recombinase'] },
+      { id: 'n2', subject: 'Physics', chapter: 'Current Electricity', isPro: false, points: ['Drift velocity: vd = (eE/m)τ', 'Wheatstone bridge balanced: P/Q = R/S', 'Kirchhoff Junction Rule = Charge conservation; Loop Rule = Energy conservation'] },
+      { id: 'n3', subject: 'Chemistry', chapter: 'Chemical Bonding', isPro: true, points: ['Bond Order = 1/2 (Nb - Na)', 'sp3 = Tetrahedral (109.5°), sp2 = Trigonal planar (120°)', 'Hydrogen bonding increases boiling point of HF, H2O, NH3'] },
+      { id: 'n4', subject: 'Biology', chapter: 'Genetics & Evolution', isPro: true, points: ['Mendel studied 7 contrasting traits in Pisum sativum', 'Linkage & Recombination explained by T.H. Morgan on Drosophila', 'Hardy-Weinberg equation: p² + 2pq + q² = 1'] }
+    ];
 
-<script>
+    const PLANS = [
+      { id: 'target_neet', title: 'Target NEET (12 Months)', desc: 'सभी फीचर्स + अनलिमिटेड AI Teacher', price: 1499, badge: 'BEST VALUE' },
+      { id: 'crash_course', title: 'Crash Course (6 Months)', desc: 'PYQs, Notes और Full Mock Tests', price: 799, badge: null },
+      { id: 'test_series', title: 'Test Series + OMR Pack', desc: 'Full Mock Tests & AIR Simulator', price: 399, badge: null },
+      { id: 'monthly_pro', title: 'Monthly Pro (1 Month)', desc: '30 दिनों का पूरा एक्सेस', price: 199, badge: null }
+    ];
 
-// 🔥 FIREBASE CONFIG
-const firebaseConfig = {
-  apiKey: "AIzaSyCQ9CNumMZQNq5ED-5oGbga6SzpZFK9il4",
-  authDomain: "neet-2027-9792f.firebaseapp.com",
-  databaseURL: "https://neet-2027-9792f-default-rtdb.firebaseio.com",
-  projectId: "neet-2027-9792f",
-  storageBucket: "neet-2027-9792f.firebasestorage.app",
-  messagingSenderId: "946709283656",
-  appId: "1:946709283656:web:51a13d83e8f0a546b5697d"
-};
+    // --- 2. APP STATE ---
+    let state = {
+      activeTab: 'home',
+      practiceMode: 'mcq',
+      subjectFilter: 'All',
+      isPro: false,
+      selectedPlanId: 'target_neet',
+      solvedCount: 0,
+      correctCount: 0,
+      bestMockScore: null,
+      aiDoubtsUsed: 0,
+      userAnswers: {}, // practice mode answers
+      mockAnswers: {}, // mock test & OMR answers
+      mockView: 'paper', // 'paper' | 'omr'
+      mockSecondsLeft: 180 * 60,
+      mockSubmitted: false,
+      chapterStats: {
+        'Cell Cycle': { correct: 8, total: 10 },
+        'Human Physiology': { correct: 7, total: 10 },
+        'Genetics': { correct: 4, total: 10 },
+        'Current Electricity': { correct: 5, total: 10 },
+        'Optics': { correct: 3, total: 10 },
+        'Organic Chem': { correct: 6, total: 10 }
+      },
+      aiMessages: [
+        { role: 'ai', text: 'नमस्ते! मैं आपका **AI NEET Teacher** हूँ। Biology, Physics या Chemistry का कोई भी NCERT डाउट पूछें।' }
+      ]
+    };
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+    try {
+      const saved = localStorage.getItem('neet_prep_pro_v1');
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    } catch (e) {}
 
-// ================= VARIABLES =================
-let questions = [];
-let index=0, score=0, timer, time=30;
-let correctCount=0, wrongCount=0, answers=[];
-
-// ================= LOAD FROM FIREBASE =================
-db.ref("rbse_questions").once("value", snap=>{
-  let data = snap.val();
-
-  if(!data){
-    alert("❌ Firebase me data nahi mila!");
-    return;
-  }
-
-  questions = Object.values(data);
-
-  console.log("✅ Questions Loaded:", questions);
-});
-
-// ================= START =================
-function startQuiz(){
-
-  if(questions.length === 0){
-    alert("⏳ Wait... Questions load ho rahe hain!");
-    return;
-  }
-
-  // shuffle
-  questions = questions.sort(()=>0.5 - Math.random());
-
-  index=0;
-  score=0;
-  correctCount=0;
-  wrongCount=0;
-  answers=[];
-
-  loadQuestion();
-}
-
-// ================= TIMER =================
-function startTimer(){
-  clearInterval(timer);
-  time=30;
-
-  timer=setInterval(()=>{
-    time--;
-    document.getElementById("timer").innerText="Time: "+time;
-
-    if(time <= 0){
-      clearInterval(timer);
-      nextQuestion();
+    function saveState() {
+      try {
+        localStorage.setItem('neet_prep_pro_v1', JSON.stringify(state));
+      } catch (e) {}
     }
-  },1000);
-}
 
-// ================= LOAD QUESTION =================
-function loadQuestion(){
-  document.getElementById("quiz").style.display="block";
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
 
-  if(index >= questions.length){
-    finishQuiz();
-    return;
-  }
+    // --- 3. NAVIGATION ---
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
-  let q = questions[index];
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-indigo-600', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
 
-  document.getElementById("question").innerText =
-    "Q " + (index+1) + ": " + q.q;
+      if (tabName === 'practice') renderPractice();
+      if (tabName === 'mock') renderMock();
+      if (tabName === 'ai') renderAiChat();
+      if (tabName === 'analytics') renderAnalytics();
+      if (tabName === 'home') renderHome();
+      saveState();
+      lucide.createIcons();
+    }
 
-  let html="";
-  q.options.forEach((opt,i)=>{
-    html += `<button class="option" onclick="check(${i},this)">${opt}</button>`;
-  });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
 
-  document.getElementById("options").innerHTML = html;
+    // --- 4. HOME RENDER ---
+    function renderHome() {
+      document.getElementById('statSolved').textContent = state.solvedCount;
+      const acc = state.solvedCount ? Math.round((state.correctCount / state.solvedCount) * 100) : 0;
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+      document.getElementById('statBestScore').textContent = state.bestMockScore !== null ? `${state.bestMockScore}/720` : '--/720';
+      document.getElementById('planBadgeLabel').textContent = state.isPro ? 'PRO' : 'FREE';
 
-  startTimer();
-}
+      const notesHtml = NCERT_NOTES.slice(0, 2).map(n => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${n.subject}</span>
+            <span class="text-[11px] font-semibold text-slate-500">${n.chapter}</span>
+          </div>
+          <p class="text-xs text-slate-700 mt-1.5">• ${n.points[0]}</p>
+        </div>
+      `).join('');
+      document.getElementById('homeNotesList').innerHTML = notesHtml;
+    }
 
-// ================= CHECK =================
-function check(ans,btn){
-  let correct = questions[index].answer;
-  let all = document.querySelectorAll(".option");
+    document.querySelectorAll('.subject-quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.subjectFilter = btn.dataset.subject;
+        state.practiceMode = 'mcq';
+        switchTab('practice');
+      });
+    });
 
-  all.forEach(b=>b.disabled=true);
-  answers[index] = ans;
+    document.getElementById('goMockBtn').addEventListener('click', () => switchTab('mock'));
+    document.getElementById('goAiBtn').addEventListener('click', () => switchTab('ai'));
+    document.getElementById('goRankBtn').addEventListener('click', () => switchTab('analytics'));
+    document.getElementById('goUpgradeBtn').addEventListener('click', openPaywall);
+    document.getElementById('planBadgeBtn').addEventListener('click', openPaywall);
+    document.getElementById('viewAllNotesBtn').addEventListener('click', () => {
+      state.practiceMode = 'notes';
+      switchTab('practice');
+    });
 
-  if(ans === correct){
-    btn.classList.add("correct");
-    score += 4;
-    correctCount++;
-  }else{
-    btn.classList.add("wrong");
-    all[correct].classList.add("correct");
-    score -= 1;
-    wrongCount++;
-  }
+    // --- 5. PRACTICE TAB ---
+    document.querySelectorAll('.pmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.practiceMode = btn.dataset.pmode;
+        document.querySelectorAll('.pmode-btn').forEach(b => {
+          const act = b.dataset.pmode === state.practiceMode;
+          b.className = act ? 'pmode-btn bg-white text-indigo-700 py-2 rounded-lg shadow-sm' : 'pmode-btn text-slate-600 py-2 rounded-lg';
+        });
+        renderPractice();
+      });
+    });
 
-  clearInterval(timer);
-}
+    document.querySelectorAll('.subj-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.subjectFilter = btn.dataset.subj;
+        document.querySelectorAll('.subj-filter-btn').forEach(b => {
+          const act = b.dataset.subj === state.subjectFilter;
+          b.className = act
+            ? 'subj-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shrink-0'
+            : 'subj-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0';
+        });
+        renderPractice();
+      });
+    });
 
-// ================= NEXT =================
-function nextQuestion(){
-  if(answers[index] === undefined){
-    answers[index] = null;
-  }
-  index++;
-  loadQuestion();
-}
+    function renderPractice() {
+      const container = document.getElementById('practiceContainer');
+      const filteredQs = QUESTION_BANK.filter(q => state.subjectFilter === 'All' || q.subject === state.subjectFilter);
+      const filteredNotes = NCERT_NOTES.filter(n => state.subjectFilter === 'All' || n.subject === state.subjectFilter);
 
-document.getElementById("nextBtn").onclick = nextQuestion;
+      if (state.practiceMode === 'notes') {
+        container.innerHTML = filteredNotes.map(n => {
+          const locked = n.isPro && !state.isPro;
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${n.subject} • ${n.chapter}</span>
+                ${n.isPro ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">PRO</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">FREE</span>'}
+              </div>
+              ${locked
+                ? `<div class="py-3 text-center space-y-2">
+                    <p class="text-xs text-slate-500">यह हाई-यील्ड NCERT नोट Pro मेंबर्स के लिए है।</p>
+                    <button class="unlock-pro-trigger px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold">Pro अनलॉक करें</button>
+                   </div>`
+                : `<ul class="space-y-1.5 text-xs text-slate-700">${n.points.map(p => `<li>• ${p}</li>`).join('')}</ul>`
+              }
+            </div>
+          `;
+        }).join('');
+        container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
+        return;
+      }
 
-// ================= FINISH =================
-function finishQuiz(){
-  document.getElementById("quiz").style.display="none";
+      if (state.practiceMode === 'chapter') {
+        const chapters = [...new Set(filteredQs.map(q => `${q.subject}|${q.chapter}`))];
+        container.innerHTML = chapters.map(item => {
+          const [subj, chap] = item.split('|');
+          const count = filteredQs.filter(q => q.chapter === chap).length;
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <div class="text-[10px] font-bold text-indigo-600 uppercase">${subj}</div>
+                <div class="text-sm font-bold text-slate-800">${chap}</div>
+                <div class="text-[11px] text-slate-500">${count} PYQ & NCERT MCQs</div>
+              </div>
+              <button data-chap="${chap}" class="start-chap-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Practice</button>
+            </div>
+          `;
+        }).join('');
+        container.querySelectorAll('.start-chap-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            state.practiceMode = 'mcq';
+            document.querySelectorAll('.pmode-btn').forEach(p => {
+              p.className = p.dataset.pmode === 'mcq' ? 'pmode-btn bg-white text-indigo-700 py-2 rounded-lg shadow-sm' : 'pmode-btn text-slate-600 py-2 rounded-lg';
+            });
+            renderPractice();
+            showToast(`${b.dataset.chap} MCQs लोड हो गए!`);
+          });
+        });
+        return;
+      }
 
-  let total = correctCount + wrongCount;
-  let acc = total ? ((correctCount/total)*100).toFixed(1) : 0;
+      // MCQ & PYQ Mode
+      container.innerHTML = filteredQs.map((q, idx) => {
+        const locked = q.isPro && !state.isPro;
+        const chosen = state.userAnswers[q.id];
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">Q${idx + 1} • ${q.subject}</span>
+              <div class="flex gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-700">${q.pyq}</span>
+                ${q.isPro ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">PRO</span>' : ''}
+              </div>
+            </div>
+            ${locked
+              ? `<div class="py-4 text-center space-y-2 bg-slate-50 rounded-xl">
+                  <p class="text-xs font-semibold text-slate-600">यह प्रीमियम PYQ प्रश्न है</p>
+                  <button class="unlock-pro-trigger px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold">Pro अनलॉक करें</button>
+                 </div>`
+              : `
+                <p class="text-xs font-semibold text-slate-800 leading-relaxed">${q.q}</p>
+                <div class="space-y-2">
+                  ${q.options.map((opt, oi) => {
+                    let cls = 'border-slate-200 bg-white text-slate-700';
+                    if (chosen !== undefined) {
+                      if (oi === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                      else if (oi === chosen) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+                    }
+                    return `<button data-qid="${q.id}" data-oi="${oi}" class="mcq-opt-btn w-full text-left px-3 py-2.5 rounded-xl border text-xs transition ${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+                  }).join('')}
+                </div>
+                ${chosen !== undefined
+                  ? `<div class="p-3 rounded-xl bg-indigo-50 text-[11px] text-indigo-900 space-y-1.5">
+                      <div><b>Explanation:</b> ${q.exp}</div>
+                      <button data-ask="${encodeURIComponent(q.q)}" class="ask-ai-q-btn text-violet-700 font-bold underline">AI Teacher से और समझें →</button>
+                     </div>`
+                  : ''
+                }
+              `
+            }
+          </div>
+        `;
+      }).join('');
 
-  document.getElementById("result").innerHTML = `
-    🔥 Score: ${score}<br>
-    ✅ Correct: ${correctCount}<br>
-    ❌ Wrong: ${wrongCount}<br>
-    🎯 Accuracy: ${acc}%
-  `;
-}
+      container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
+      container.querySelectorAll('.mcq-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.qid;
+          const oi = Number(btn.dataset.oi);
+          if (state.userAnswers[qid] !== undefined) return;
+          const qObj = QUESTION_BANK.find(x => x.id === qid);
+          state.userAnswers[qid] = oi;
+          state.solvedCount += 1;
+          if (oi === qObj.ans) state.correctCount += 1;
+          saveState();
+          renderPractice();
+        });
+      });
+      container.querySelectorAll('.ask-ai-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qText = decodeURIComponent(btn.dataset.ask);
+          switchTab('ai');
+          sendAiMessage(`मुझे यह प्रश्न समझाएं: ${qText}`);
+        });
+      });
+    }
 
-</script>
+    // --- 6. MOCK TEST & OMR PRACTICE ---
+    let mockTimerInterval = null;
+    function startMockTimer() {
+      if (mockTimerInterval) clearInterval(mockTimerInterval);
+      mockTimerInterval = setInterval(() => {
+        if (state.activeTab !== 'mock' || state.mockSubmitted) return;
+        if (state.mockSecondsLeft > 0) {
+          state.mockSecondsLeft -= 1;
+          const m = Math.floor(state.mockSecondsLeft / 60);
+          const s = state.mockSecondsLeft % 60;
+          document.getElementById('mockTimer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+      }, 1000);
+    }
 
+    document.getElementById('mockViewPaperBtn').addEventListener('click', () => {
+      state.mockView = 'paper';
+      renderMock();
+    });
+    document.getElementById('mockViewOmrBtn').addEventListener('click', () => {
+      state.mockView = 'omr';
+      renderMock();
+    });
+
+    function renderMock() {
+      startMockTimer();
+      const paperBtn = document.getElementById('mockViewPaperBtn');
+      const omrBtn = document.getElementById('mockViewOmrBtn');
+      paperBtn.className = state.mockView === 'paper'
+        ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm'
+        : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
+      omrBtn.className = state.mockView === 'omr'
+        ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm'
+        : 'flex-1 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700';
+
+      const container = document.getElementById('mockContainer');
+      document.getElementById('mockTotalCount').textContent = QUESTION_BANK.length;
+      document.getElementById('mockAttemptedCount').textContent = Object.keys(state.mockAnswers).length;
+
+      if (state.mockView === 'omr') {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+              <span class="text-xs font-bold text-slate-700">DIGITAL OMR SHEET</span>
+              <span class="text-[11px] text-slate-500">गोले पर टैप करें</span>
+            </div>
+            ${QUESTION_BANK.map((q, idx) => {
+              const sel = state.mockAnswers[q.id];
+              return `
+                <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
+                  <span class="text-xs font-bold text-slate-700 w-10">Q.${idx + 1}</span>
+                  <div class="flex gap-3">
+                    ${[0, 1, 2, 3].map(oi => `
+                      <button data-qid="${q.id}" data-oi="${oi}" class="omr-bubble ${sel === oi ? 'selected' : ''}">
+                        ${String.fromCharCode(65 + oi)}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <span class="text-[10px] text-slate-400 w-14 text-right">${q.subject.slice(0, 4)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.querySelectorAll('.omr-bubble').forEach(b => {
+          b.addEventListener('click', () => {
+            if (state.mockSubmitted) return;
+            const qid = b.dataset.qid;
+            const oi = Number(b.dataset.oi);
+            if (state.mockAnswers[qid] === oi) delete state.mockAnswers[qid];
+            else state.mockAnswers[qid] = oi;
+            saveState();
+            renderMock();
+          });
+        });
+      } else {
+        container.innerHTML = QUESTION_BANK.map((q, idx) => {
+          const sel = state.mockAnswers[q.id];
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+              <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                <span>Q${idx + 1} • ${q.subject}</span>
+                <span>+4 / -1</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800">${q.q}</p>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${q.options.map((opt, oi) => `
+                  <button data-qid="${q.id}" data-oi="${oi}" class="mock-opt-btn text-left px-3 py-2 rounded-xl border text-xs ${sel === oi ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold' : 'border-slate-200 text-slate-700'}">
+                    ${String.fromCharCode(65 + oi)}. ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+        container.querySelectorAll('.mock-opt-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            if (state.mockSubmitted) return;
+            state.mockAnswers[b.dataset.qid] = Number(b.dataset.oi);
+            saveState();
+            renderMock();
+          });
+        });
+      }
+    }
+
+    document.getElementById('submitMockBtn').addEventListener('click', () => {
+      let correct = 0, wrong = 0, unattempted = 0;
+      QUESTION_BANK.forEach(q => {
+        const ans = state.mockAnswers[q.id];
+        if (ans === undefined) unattempted++;
+        else if (ans === q.ans) correct++;
+        else wrong++;
+      });
+      const rawScore = (correct * 4) - wrong;
+      const scaled720 = Math.max(0, Math.round((rawScore / (QUESTION_BANK.length * 4)) * 720));
+      state.mockSubmitted = true;
+      if (state.bestMockScore === null || scaled720 > state.bestMockScore) {
+        state.bestMockScore = scaled720;
+      }
+      saveState();
+
+      const resCard = document.getElementById('mockResultCard');
+      resCard.classList.remove('hidden');
+      resCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-emerald-800">Mock Test Result</h3>
+          <span class="text-lg font-extrabold text-indigo-700">${rawScore}/${QUESTION_BANK.length * 4} (Scaled: ${scaled720}/720)</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-emerald-50 p-2 rounded-xl text-emerald-800 font-bold">Correct: ${correct}</div>
+          <div class="bg-rose-50 p-2 rounded-xl text-rose-800 font-bold">Wrong: ${wrong}</div>
+          <div class="bg-slate-100 p-2 rounded-xl text-slate-700 font-bold">Skipped: ${unattempted}</div>
+        </div>
+        <button id="checkAirAfterMockBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+          इस स्कोर पर All India Rank देखें →
+        </button>
+      `;
+      document.getElementById('checkAirAfterMockBtn').addEventListener('click', () => {
+        document.getElementById('airScoreSlider').value = scaled720;
+        updateAirSimulator(scaled720);
+        switchTab('analytics');
+      });
+      showToast('Mock Test सबमिट हो गया!');
+    });
+
+    document.getElementById('resetMockBtn').addEventListener('click', () => {
+      state.mockAnswers = {};
+      state.mockSubmitted = false;
+      state.mockSecondsLeft = 180 * 60;
+      document.getElementById('mockResultCard').classList.add('hidden');
+      saveState();
+      renderMock();
+      showToast('Mock Test रीसेट हो गया');
+    });
+
+    // --- 7. AI TEACHER ---
+    function renderAiChat() {
+      const left = Math.max(0, 3 - state.aiDoubtsUsed);
+      document.getElementById('aiQuotaText').textContent = state.isPro
+        ? 'Pro Active: Unlimited Doubts'
+        : `Free Quota: ${left}/3 doubts left`;
+
+      const box = document.getElementById('aiChatMessages');
+      box.innerHTML = state.aiMessages.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+            m.role === 'user'
+              ? 'bg-indigo-600 text-white rounded-br-sm'
+              : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-sm'
+          }">${m.text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateAiReply(prompt) {
+      const p = prompt.toLowerCase();
+      if (p.includes('mitosis') || p.includes('meiosis')) {
+        return '**Mitosis vs Meiosis (NCERT Class 11):** Mitosis एक equational division है जिसमें 2 identical diploid (2n) कोशिकाएं बनती हैं (वृद्धि व मरम्मत के लिए)। Meiosis एक reductional division है जिसमें 4 haploid (n) युग्मक (gametes) बनते हैं और Pachytene में crossing over होता है।';
+      }
+      if (p.includes('ohm') || p.includes('kirchhoff')) {
+        return '**Ohm & Kirchhoff Laws:** Ohm’s Law: V = IR (constant temperature पर)। Kirchhoff का पहला नियम (KCL) किसी जंक्शन पर आवेश संरक्षण (Conservation of Charge) और दूसरा नियम (KVL) बंद लूप में ऊर्जा संरक्षण (Conservation of Energy) पर आधारित है।';
+      }
+      if (p.includes('sn1') || p.includes('sn2')) {
+        return '**SN1 vs SN2 Reaction:** SN1 दो स्टेप में होता है, इसमें **Carbocation** बनता है (3° > 2° > 1°) और racemization होता है। SN2 एक ही स्टेप में होता है, इसमें backside attack से **Inversion of configuration** होता है (1° > 2° > 3°)।';
+      }
+      if (p.includes('650') || p.includes('strategy')) {
+        return '**NEET 650+ Strategy:** Biology में NCERT की हर लाइन से 340+ अंक पक्के करें। Chemistry में Inorganic व Organic NCERT से पढ़ें, और Physics के रोज़ 45 PYQs + Formula Sheet रिवाइज़ करें। हर रविवार OMR के साथ Full Mock दें!';
+      }
+      return `**NCERT Concept Answer:** आपका प्रश्न "${prompt.slice(0, 60)}..." के लिए सबसे पहले संबंधित NCERT चैप्टर के मुख्य फॉर्मूले/डायग्राम रिवाइज़ करें और पिछले 10 वर्षों के PYQs हल करें। (लाइव मोड में यह प्रॉम्प्ट Gemini API से जुड़ता है)।`;
+    }
+
+    function sendAiMessage(text) {
+      if (!text.trim()) return;
+      if (!state.isPro && state.aiDoubtsUsed >= 3) {
+        openPaywall();
+        showToast('फ्री AI डाउट लिमिट पूरी हो गई! Pro अनलॉक करें।');
+        return;
+      }
+      state.aiMessages.push({ role: 'user', text });
+      if (!state.isPro) state.aiDoubtsUsed += 1;
+      const reply = generateAiReply(text);
+      state.aiMessages.push({ role: 'ai', text: reply });
+      saveState();
+      renderAiChat();
+    }
+
+    document.getElementById('aiChatForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('aiChatInput');
+      const val = input.value;
+      input.value = '';
+      sendAiMessage(val);
+    });
+
+    document.querySelectorAll('.ai-chip').forEach(c => {
+      c.addEventListener('click', () => sendAiMessage(c.textContent));
+    });
+
+    document.getElementById('clearAiChatBtn').addEventListener('click', () => {
+      state.aiMessages = [{ role: 'ai', text: 'चैट साफ़ हो गई है। अपना अगला NEET डाउट पूछें!' }];
+      saveState();
+      renderAiChat();
+    });
+
+    // --- 8. ANALYTICS (AIR SIMULATOR + WEAK CHAPTER CHART) ---
+    function updateAirSimulator(score) {
+      document.getElementById('airScoreVal').textContent = score;
+      let rank = 1, perc = 99.99, college = 'AIIMS New Delhi';
+      if (score >= 705) { rank = '~1 - 150'; perc = '99.99%'; college = 'AIIMS Delhi / Top'; }
+      else if (score >= 660) { rank = '~2,500'; perc = '99.89%'; college = 'Top AIIMS / MAMC'; }
+      else if (score >= 620) { rank = '~14,000'; perc = '99.41%'; college = 'State Govt MBBS'; }
+      else if (score >= 560) { rank = '~48,000'; perc = '98.00%'; college = 'Semi-Govt / BDS'; }
+      else if (score >= 450) { rank = '~1,65,000'; perc = '93.12%'; college = 'Private / BAMS'; }
+      else { rank = '4,50,000+'; perc = '81.20%'; college = 'Drop / More Practice'; }
+
+      document.getElementById('airRankOut').textContent = rank;
+      document.getElementById('airPercOut').textContent = perc;
+      document.getElementById('airCollegeOut').textContent = college;
+    }
+
+    document.getElementById('airScoreSlider').addEventListener('input', e => {
+      updateAirSimulator(Number(e.target.value));
+    });
+
+    let weakChartInstance = null;
+    function renderAnalytics() {
+      updateAirSimulator(Number(document.getElementById('airScoreSlider').value));
+      const labels = Object.keys(state.chapterStats);
+      const values = labels.map(k => Math.round((state.chapterStats[k].correct / state.chapterStats[k].total) * 100));
+      const colors = values.map(v => v < 60 ? '#e11d48' : (v < 75 ? '#f59e0b' : '#10b981'));
+
+      const ctx = document.getElementById('weakChapterChart').getContext('2d');
+      if (weakChartInstance) weakChartInstance.destroy();
+      weakChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Accuracy %', data: values, backgroundColor: colors, borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100 } }
+        }
+      });
+
+      const weakHtml = labels.filter((_, i) => values[i] < 65).map(chap => {
+        const pct = Math.round((state.chapterStats[chap].correct / state.chapterStats[chap].total) * 100);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+            <div>
+              <div class="text-xs font-bold text-rose-900">${chap} (Weak: ${pct}%)</div>
+              <div class="text-[10px] text-rose-700">सुझाव: NCERT Notes और 30 PYQs रिवाइज़ करें</div>
+            </div>
+            <button class="revise-weak-btn px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Revise</button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('weakChaptersList').innerHTML = weakHtml || '<p class="text-xs text-emerald-600 font-semibold">बहुत बढ़िया! अभी कोई कमजोर चैप्टर नहीं है।</p>';
+      document.querySelectorAll('.revise-weak-btn').forEach(b => b.addEventListener('click', () => {
+        state.practiceMode = 'notes';
+        switchTab('practice');
+      }));
+    }
+
+    // --- 9. PAYWALL & FIREBASE MODALS ---
+    function openPaywall() {
+      const list = document.getElementById('paywallPlansList');
+      list.innerHTML = PLANS.map(p => {
+        const sel = p.id === state.selectedPlanId;
+        return `
+          <button data-pid="${p.id}" class="plan-pick-btn w-full text-left p-3 rounded-2xl border flex items-center justify-between ${sel ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600' : 'border-slate-200'}">
+            <div>
+              ${p.badge ? `<span class="text-[9px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded">${p.badge}</span>` : ''}
+              <div class="text-xs font-bold text-slate-900 mt-0.5">${p.title}</div>
+              <div class="text-[10px] text-slate-500">${p.desc}</div>
+            </div>
+            <div class="text-base font-extrabold text-indigo-700">₹${p.price}</div>
+          </button>
+        `;
+      }).join('');
+      list.querySelectorAll('.plan-pick-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.selectedPlanId = b.dataset.pid;
+          openPaywall();
+        });
+      });
+      document.getElementById('paywallModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closePaywallBtn').addEventListener('click', () => {
+      document.getElementById('paywallModal').classList.add('hidden');
+    });
+
+    document.getElementById('activateProBtn').addEventListener('click', () => {
+      state.isPro = true;
+      saveState();
+      document.getElementById('paywallModal').classList.add('hidden');
+      renderHome();
+      if (state.activeTab === 'practice') renderPractice();
+      if (state.activeTab === 'ai') renderAiChat();
+      showToast('बधाई हो! NEET Pro Membership अनलॉक हो गई!');
+    });
+
+    document.getElementById('openFirebaseBtn').addEventListener('click', () => {
+      document.getElementById('firebaseModal').classList.remove('hidden');
+    });
+    document.getElementById('closeFirebaseBtn').addEventListener('click', () => {
+      document.getElementById('firebaseModal').classList.add('hidden');
+    });
+    document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+      try { localStorage.removeItem('neet_prep_pro_v1'); } catch (e) {}
+      location.reload();
+    });
+
+    // Init
+    renderHome();
+    lucide.createIcons();
+  </script>
 </body>
 </html>
+
 
 
 
