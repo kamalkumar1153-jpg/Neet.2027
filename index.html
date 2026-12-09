@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NEET Prep Pro — Complete Medical Entrance App</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,6 +48,10 @@
     body.dark-mode .border-slate-200 { border-color: #1f2937 !important; }
     body.dark-mode nav { background-color: #0b1120 !important; border-color: #1e293b !important; }
     body.dark-mode input, body.dark-mode select { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; }
+    .hidden { display: none !important; }
+    .app-shell { max-width: 28rem; margin: 0 auto; min-height: 100vh; background: #f8fafc; display: flex; flex-direction: column; padding-bottom: 5rem; }
+    header { background: #4338ca; color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; }
+    nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 28rem; background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 0; z-index: 30; }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -580,6 +584,33 @@
         <div class="bg-slate-900 text-emerald-400 text-[10px] font-mono p-2.5 rounded-xl overflow-x-auto">
           Firebase: users/{uid} • chapters_mcqs/{subject} • mock_attempts
         </div>
+        <div class="border-t border-slate-200 pt-2.5 space-y-2">
+          <label class="text-[11px] font-bold text-violet-700 block">✨ 1-Click Gemini AI Question Generator</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="aiGenSubj" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+              <option value="Biology">Biology</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+            </select>
+            <select id="aiGenCount" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+              <option value="5">5 MCQs</option>
+              <option value="10">10 MCQs</option>
+              <option value="20">20 MCQs</option>
+            </select>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="aiGenChapter" type="text" placeholder="Chapter (e.g. Human Reproduction)" class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
+            <select id="aiGenLang" class="border border-slate-300 rounded-xl px-2 py-1.5 text-xs">
+              <option value="English">EN</option>
+              <option value="Hindi">हिं</option>
+            </select>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="aiGenRunBtn" class="flex-1 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">Generate with AI</button>
+            <button id="aiGenDownloadBtn" class="hidden px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇ JSON</button>
+          </div>
+        </div>
+
         <div class="border-t border-slate-200 pt-2.5 space-y-1.5">
           <label class="text-[11px] font-bold text-slate-700 block">Teacher Admin: Add New MCQ</label>
           <input id="adminQText" type="text" placeholder="नया प्रश्न लिखें..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
@@ -1937,12 +1968,115 @@
       if (state.activeTab === 'practice') renderPractice();
     });
 
+    // 1-Click Gemini AI Question Generator
+    let lastGeneratedBatch = [];
+    document.getElementById('aiGenRunBtn').addEventListener('click', async () => {
+      const subj = document.getElementById('aiGenSubj').value;
+      const count = Number(document.getElementById('aiGenCount').value);
+      const chap = document.getElementById('aiGenChapter').value.trim() || 'NCERT Core';
+      const lang = document.getElementById('aiGenLang').value;
+      const btn = document.getElementById('aiGenRunBtn');
+
+      if (!state.geminiKey) {
+        showToast('ऊपर पहले अपनी Gemini API Key डालें (या डेमो प्रश्न जुड़ रहे हैं)');
+        lastGeneratedBatch = Array.from({ length: Math.min(count, 5) }, (_, i) => ({
+          id: `aigen_${Date.now()}_${i}`,
+          subject: subj,
+          chapter: chap,
+          pyq: 'AI NCERT',
+          isPro: false,
+          q: `[${lang}] ${chap} (${subj}) — Practice Question ${i + 1}: Select the correct NCERT statement.`,
+          options: ['Option A (Correct)', 'Option B', 'Option C', 'Option D'],
+          ans: 0,
+          exp: `NCERT ${subj} (${chap}) concept explanation.`
+        }));
+        lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
+        document.getElementById('aiGenDownloadBtn').classList.remove('hidden');
+        if (state.activeTab === 'practice') renderPractice();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      try {
+        const prompt = `Generate ${count} unique NEET UG level MCQs in ${lang} for Subject: ${subj}, Chapter: ${chap}. Return ONLY a valid JSON array with no markdown: [{"subject":"${subj}","chapter":"${chap}","pyq":"AI NEET","q":"...","options":["...","...","...","..."],"ans":0,"exp":"..."}] where ans is 0-3.`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await resp.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const cleaned = raw.replace(/```json|```/g, '').trim();
+        const arr = JSON.parse(cleaned);
+        if (Array.isArray(arr) && arr.length > 0) {
+          lastGeneratedBatch = arr.map((item, i) => ({
+            id: `aigen_${Date.now()}_${i}`,
+            subject: item.subject || subj,
+            chapter: item.chapter || chap,
+            pyq: item.pyq || 'AI NEET',
+            isPro: false,
+            q: item.q,
+            options: item.options,
+            ans: Number(item.ans) || 0,
+            exp: item.exp || ''
+          }));
+          lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
+          document.getElementById('aiGenDownloadBtn').classList.remove('hidden');
+          showToast(`${lastGeneratedBatch.length} नए AI प्रश्न जुड़ गए!`);
+          if (state.activeTab === 'practice') renderPractice();
+        } else {
+          showToast('AI से सही JSON नहीं मिला, दोबारा कोशिश करें');
+        }
+      } catch (err) {
+        showToast('AI Error: API Key या इंटरनेट चेक करें');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate with AI';
+      }
+    });
+
+    document.getElementById('aiGenDownloadBtn').addEventListener('click', () => {
+      if (!lastGeneratedBatch.length) return;
+      const blob = new Blob([JSON.stringify(lastGeneratedBatch, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(document.getElementById('aiGenChapter').value.trim() || 'neet_mcqs').replace(/\s+/g, '_').toLowerCase()}.json`;
+      a.click();
+    });
+
+    // Automatic /data/ Chapter JSON Loader (when hosted on Firebase)
+    (async function loadHostedDataFolder() {
+      try {
+        if (location.protocol === 'blob:' || location.protocol === 'about:') return;
+        const idxResp = await fetch('./data/index.json');
+        if (!idxResp.ok) return;
+        const files = await idxResp.json();
+        if (!Array.isArray(files)) return;
+        for (const f of files) {
+          try {
+            const r = await fetch(`./data/${f}`);
+            if (!r.ok) continue;
+            const qs = await r.json();
+            if (Array.isArray(qs)) {
+              qs.forEach((q, i) => {
+                if (q.q && Array.isArray(q.options)) {
+                  QUESTION_BANK.push({ id: `data_${f}_${i}`, subject: q.subject || 'Biology', chapter: q.chapter || 'NCERT', pyq: q.pyq || 'NCERT', isPro: !!q.isPro, q: q.q, options: q.options, ans: Number(q.ans) || 0, exp: q.exp || '' });
+                }
+              });
+            }
+          } catch (e) {}
+        }
+      } catch (e) {}
+    })();
+
     // Init
     renderHome();
     lucide.createIcons();
   </script>
 </body>
 </html>
+
 
 
 
