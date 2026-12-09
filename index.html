@@ -372,9 +372,13 @@
 
         <!-- Chat Input -->
         <form id="aiChatForm" class="mt-2 flex gap-1.5 shrink-0">
+          <input id="aiCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <input id="aiPhotoInput" type="file" accept="image/*" class="hidden" />
-          <button id="aiPhotoBtn" type="button" title="Upload Question Photo" class="bg-white border border-slate-300 text-slate-600 px-3 rounded-xl flex items-center justify-center active:scale-95 transition">
+          <button id="aiCameraBtn" type="button" title="Click Photo with Camera" class="bg-violet-50 border border-violet-300 text-violet-700 px-2.5 rounded-xl flex items-center justify-center active:scale-95 transition">
             <i data-lucide="camera" class="w-4 h-4"></i>
+          </button>
+          <button id="aiPhotoBtn" type="button" title="Upload from Gallery" class="bg-white border border-slate-300 text-slate-600 px-2.5 rounded-xl flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="image" class="w-4 h-4"></i>
           </button>
           <input id="aiChatInput" type="text" placeholder="अपना NEET डाउट पूछें (Hindi/English)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-indigo-500" />
           <button type="submit" class="bg-indigo-600 text-white px-4 rounded-xl flex items-center justify-center active:scale-95 transition">
@@ -607,7 +611,12 @@
           </div>
           <div class="flex gap-1.5">
             <button id="aiGenRunBtn" class="flex-1 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">Generate with AI</button>
-            <button id="aiGenDownloadBtn" class="hidden px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇ JSON</button>
+            <input id="aiGenPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            <button id="aiGenPhotoBtn" type="button" title="Photo Click karke MCQ banayein" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Photo
+            </button>
+            <button id="aiGenDownloadBtn" class="hidden px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇ JSON</button>
+            <button id="aiGenCopyBtn" class="hidden px-2.5 py-2 rounded-xl bg-amber-500 text-slate-900 text-xs font-bold">📋 Copy</button>
           </div>
         </div>
 
@@ -1538,11 +1547,7 @@
       });
       document.getElementById('downloadScorecardBtn').addEventListener('click', () => {
         const txt = `NEET Prep Pro Scorecard\nStudent: ${state.studentName}\nScore: ${rawScore}/720\nCorrect: ${correct} | Wrong: ${wrong} | Skipped: ${unattempted}`;
-        const blob = new Blob([txt], { type: 'text/plain' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'NEET_Scorecard.txt';
-        a.click();
+        triggerMobileDownload(txt, 'NEET_Scorecard.txt', 'text/plain');
       });
       showToast('Mock Test सबमिट हो गया!');
     });
@@ -1596,11 +1601,7 @@
 
     let pendingAiPhoto = null;
 
-    document.getElementById('aiPhotoBtn').addEventListener('click', () => {
-      document.getElementById('aiPhotoInput').click();
-    });
-
-    document.getElementById('aiPhotoInput').addEventListener('change', e => {
+    function handleAiImageSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1610,7 +1611,16 @@
         document.getElementById('aiPhotoPreviewWrap').classList.remove('hidden');
       };
       reader.readAsDataURL(file);
+    }
+
+    document.getElementById('aiCameraBtn').addEventListener('click', () => {
+      document.getElementById('aiCameraInput').click();
     });
+    document.getElementById('aiPhotoBtn').addEventListener('click', () => {
+      document.getElementById('aiPhotoInput').click();
+    });
+    document.getElementById('aiCameraInput').addEventListener('change', handleAiImageSelect);
+    document.getElementById('aiPhotoInput').addEventListener('change', handleAiImageSelect);
 
     document.getElementById('removeAiPhotoBtn').addEventListener('click', () => {
       pendingAiPhoto = null;
@@ -1991,7 +2001,7 @@
           exp: `NCERT ${subj} (${chap}) concept explanation.`
         }));
         lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
-        document.getElementById('aiGenDownloadBtn').classList.remove('hidden');
+        document.getElementById('aiGenDownloadBtn').classList.remove('hidden'); document.getElementById('aiGenCopyBtn').classList.remove('hidden');
         if (state.activeTab === 'practice') renderPractice();
         return;
       }
@@ -2022,7 +2032,7 @@
             exp: item.exp || ''
           }));
           lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
-          document.getElementById('aiGenDownloadBtn').classList.remove('hidden');
+          document.getElementById('aiGenDownloadBtn').classList.remove('hidden'); document.getElementById('aiGenCopyBtn').classList.remove('hidden');
           showToast(`${lastGeneratedBatch.length} नए AI प्रश्न जुड़ गए!`);
           if (state.activeTab === 'practice') renderPractice();
         } else {
@@ -2036,13 +2046,109 @@
       }
     });
 
+    document.getElementById('aiGenPhotoBtn').addEventListener('click', () => {
+      document.getElementById('aiGenPhotoInput').click();
+    });
+
+    document.getElementById('aiGenPhotoInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const subj = document.getElementById('aiGenSubj').value;
+      const count = Number(document.getElementById('aiGenCount').value);
+      const chap = document.getElementById('aiGenChapter').value.trim() || 'Photo NCERT';
+      const lang = document.getElementById('aiGenLang').value;
+
+      if (!state.geminiKey) {
+        showToast('फोटो से MCQ बनाने के लिए ऊपर Gemini API Key सेट करें');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        const b64 = ev.target.result.split(',')[1];
+        const mime = ev.target.result.split(';')[0].split(':')[1] || 'image/jpeg';
+        const btn = document.getElementById('aiGenPhotoBtn');
+        btn.disabled = true;
+        btn.textContent = 'Reading...';
+        try {
+          const prompt = `Read this NCERT/question photo and generate ${count} NEET UG MCQs in ${lang} for Subject: ${subj}, Chapter: ${chap}. Return ONLY a valid JSON array with no markdown: [{"subject":"${subj}","chapter":"${chap}","pyq":"Photo AI","q":"...","options":["...","...","...","..."],"ans":0,"exp":"..."}]`;
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }] })
+          });
+          const data = await resp.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
+          if (Array.isArray(arr) && arr.length > 0) {
+            lastGeneratedBatch = arr.map((item, i) => ({
+              id: `pgen_${Date.now()}_${i}`,
+              subject: item.subject || subj,
+              chapter: item.chapter || chap,
+              pyq: 'Photo AI',
+              isPro: false,
+              q: item.q,
+              options: item.options,
+              ans: Number(item.ans) || 0,
+              exp: item.exp || ''
+            }));
+            lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
+            document.getElementById('aiGenDownloadBtn').classList.remove('hidden'); document.getElementById('aiGenCopyBtn').classList.remove('hidden');
+            showToast(`फोटो से ${lastGeneratedBatch.length} प्रश्न बन गए!`);
+            if (state.activeTab === 'practice') renderPractice();
+          } else {
+            showToast('फोटो से प्रश्न नहीं बन सके, साफ फोटो लें');
+          }
+        } catch (err) {
+          showToast('Photo AI Error: API Key या इंटरनेट चेक करें');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="camera" class="w-3.5 h-3.5"></i> Photo';
+          lucide.createIcons();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerMobileDownload(content, filename, mime) {
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+          a.remove();
+        }, 1200);
+      } catch (err) {}
+    }
+
     document.getElementById('aiGenDownloadBtn').addEventListener('click', () => {
       if (!lastGeneratedBatch.length) return;
-      const blob = new Blob([JSON.stringify(lastGeneratedBatch, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${(document.getElementById('aiGenChapter').value.trim() || 'neet_mcqs').replace(/\s+/g, '_').toLowerCase()}.json`;
-      a.click();
+      const jsonStr = JSON.stringify(lastGeneratedBatch, null, 2);
+      const fname = `${(document.getElementById('aiGenChapter').value.trim() || 'neet_mcqs').replace(/\s+/g, '_').toLowerCase()}.json`;
+      triggerMobileDownload(jsonStr, fname, 'application/json');
+      showToast('JSON डाउनलोड हो रहा है (यदि न हो तो 📋 Copy दबाएं)');
+    });
+
+    document.getElementById('aiGenCopyBtn').addEventListener('click', async () => {
+      if (!lastGeneratedBatch.length) return;
+      const jsonStr = JSON.stringify(lastGeneratedBatch, null, 2);
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        showToast('पूरा JSON क्लिपबोर्ड पर कॉपी हो गया!');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = jsonStr;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('पूरा JSON कॉपी हो गया!');
+      }
     });
 
     // Automatic /data/ Chapter JSON Loader (when hosted on Firebase)
@@ -2076,6 +2182,7 @@
   </script>
 </body>
 </html>
+
 
 
 
