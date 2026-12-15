@@ -2323,6 +2323,8 @@
             }
           } catch (e) {}
         }
+        if (state.activeTab === 'practice') renderPractice();
+        showToast(`${QUESTION_BANK.length} कुल प्रश्न लोड हो गए!`);
       } catch (e) {}
     })();
 
@@ -2332,6 +2334,7 @@
   </script>
 </body>
 </html>
+
 
 
 
