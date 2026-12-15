@@ -1065,6 +1065,7 @@
       activeTab: 'home',
       practiceMode: 'mcq',
       subjectFilter: 'All',
+      practicePage: 0,
       isPro: false,
       selectedPlanId: 'target_neet',
       solvedCount: 0,
@@ -1220,7 +1221,7 @@
 
     document.querySelectorAll('.subj-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.subjectFilter = btn.dataset.subj;
+        state.subjectFilter = btn.dataset.subj; state.practicePage = 0;
         document.querySelectorAll('.subj-filter-btn').forEach(b => {
           const act = b.dataset.subj === state.subjectFilter;
           b.className = act
@@ -1256,7 +1257,11 @@
             </div>
           `;
         }).join('');
-        container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
+        const pPrev = document.getElementById('pracPrevBtn');
+      const pNext = document.getElementById('pracNextBtn');
+      if (pPrev) pPrev.addEventListener('click', () => { if (state.practicePage > 0) { state.practicePage--; renderPractice(); } });
+      if (pNext) pNext.addEventListener('click', () => { if (state.practicePage < maxP) { state.practicePage++; renderPractice(); } });
+      container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
         container.querySelectorAll('.speak-note-btn').forEach(b => b.addEventListener('click', () => {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
@@ -1310,7 +1315,7 @@
           </div>
           ${mistakeQs.map((q, idx) => `
             <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
-              <div class="text-[10px] font-bold text-indigo-600">Q${idx + 1} • ${q.subject} • ${q.chapter}</div>
+              <div class="text-[10px] font-bold text-indigo-600">Q${startP + idx + 1} • ${q.subject} • ${q.chapter}</div>
               <p class="text-xs font-semibold text-slate-800">${q.q}</p>
               <div class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg">सही उत्तर: ${String.fromCharCode(65 + q.ans)}. ${q.options[q.ans]}</div>
               <p class="text-[11px] text-slate-600">${q.exp || ''}</p>
@@ -1355,16 +1360,27 @@
         return;
       }
 
-      // MCQ & PYQ Mode
-      const listQs = state.customLimit ? filteredQs.slice(0, state.customLimit) : filteredQs;
-      container.innerHTML = listQs.map((q, idx) => {
+      // MCQ & PYQ Mode (Paginated 20/page for smooth 2000+ MCQ performance)
+      const P_SIZE = 20;
+      const sourceQs = state.customLimit ? filteredQs.slice(0, state.customLimit) : filteredQs;
+      const maxP = Math.max(0, Math.ceil(sourceQs.length / P_SIZE) - 1);
+      if (state.practicePage > maxP) state.practicePage = 0;
+      const startP = state.practicePage * P_SIZE;
+      const listQs = sourceQs.slice(startP, startP + P_SIZE);
+      const pagBar = `
+        <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <button id="pracPrevBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">← Prev</button>
+          <span class="font-bold text-slate-700">${startP + 1}–${startP + listQs.length} of ${sourceQs.length} Qs</span>
+          <button id="pracNextBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Next →</button>
+        </div>`;
+      container.innerHTML = pagBar + listQs.map((q, idx) => {
         const isBookmarked = state.bookmarks.includes(q.id);
         const locked = q.isPro && !state.isPro;
         const chosen = state.userAnswers[q.id];
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
             <div class="flex items-center justify-between text-[10px] font-bold">
-              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">Q${idx + 1} • ${q.subject}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">Q${startP + idx + 1} • ${q.subject}</span>
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-700">${q.pyq || 'NCERT'}</span>
                 ${q.isPro ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">PRO</span>' : ''}
@@ -2316,6 +2332,7 @@
   </script>
 </body>
 </html>
+
 
 
 
