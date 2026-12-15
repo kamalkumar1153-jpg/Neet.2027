@@ -585,8 +585,12 @@
           <input id="importJsonInput" type="file" accept=".json" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
         </div>
 
-        <div class="bg-slate-900 text-emerald-400 text-[10px] font-mono p-2.5 rounded-xl overflow-x-auto">
-          Firebase: users/{uid} • chapters_mcqs/{subject} • mock_attempts
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold text-slate-700 block">Firebase Realtime DB URL (Cloud Save)</label>
+          <div class="flex gap-2">
+            <input id="firebaseDbUrlInput" type="url" placeholder="https://neet-2027-9792f-default-rtdb.firebaseio.com" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+            <button id="saveFbDbBtn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Sync</button>
+          </div>
         </div>
         <div class="border-t border-slate-200 pt-2.5 space-y-2">
           <label class="text-[11px] font-bold text-violet-700 block">✨ 1-Click Gemini AI Question Generator</label>
@@ -1009,6 +1013,8 @@
       flashIdx: 0,
       flashFlipped: false,
       mockStartTime: null,
+      firebaseDbUrl: '',
+      customQuestions: [],
       mockSecondsLeft: 180 * 60,
       mockSubmitted: false,
       chapterStats: {
@@ -1029,10 +1035,29 @@
       if (saved) state = { ...state, ...JSON.parse(saved) };
     } catch (e) {}
 
+    if (Array.isArray(state.customQuestions) && state.customQuestions.length > 0) {
+      state.customQuestions.slice().reverse().forEach(cq => {
+        if (!QUESTION_BANK.some(x => x.id === cq.id)) QUESTION_BANK.unshift(cq);
+      });
+    }
+
+    let _fbSyncTimer = null;
     function saveState() {
       try {
         localStorage.setItem('neet_prep_pro_v1', JSON.stringify(state));
       } catch (e) {}
+      if (state.firebaseDbUrl) {
+        clearTimeout(_fbSyncTimer);
+        _fbSyncTimer = setTimeout(() => {
+          const base = state.firebaseDbUrl.replace(/\/+$/, '');
+          const key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+          fetch(`${base}/neet_users/${key}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          }).catch(() => {});
+        }, 800);
+      }
     }
 
     function showToast(msg) {
@@ -1820,7 +1845,36 @@
     });
 
     document.getElementById('openFirebaseBtn').addEventListener('click', () => {
+      document.getElementById('studentNameInput').value = state.studentName || '';
+      document.getElementById('geminiKeyInput').value = state.geminiKey || '';
+      document.getElementById('firebaseDbUrlInput').value = state.firebaseDbUrl || '';
       document.getElementById('firebaseModal').classList.remove('hidden');
+    });
+
+    document.getElementById('saveFbDbBtn').addEventListener('click', async () => {
+      const url = document.getElementById('firebaseDbUrlInput').value.trim().replace(/\/+$/, '');
+      if (!url) {
+        state.firebaseDbUrl = '';
+        saveState();
+        return showToast('Firebase Cloud Sync बंद किया गया');
+      }
+      state.firebaseDbUrl = url;
+      saveState();
+      try {
+        const key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+        const r = await fetch(`${url}/neet_users/${key}.json`);
+        if (r.ok) {
+          const cloud = await r.json();
+          if (cloud && typeof cloud === 'object') {
+            state = { ...state, ...cloud, firebaseDbUrl: url };
+            saveState();
+            renderHome();
+            showToast('Firebase क्लाउड डेटा सिंक हो गया!');
+            return;
+          }
+        }
+      } catch (e) {}
+      showToast('Firebase Cloud Save चालू हो गया!');
     });
     document.getElementById('closeFirebaseBtn').addEventListener('click', () => {
       document.getElementById('firebaseModal').classList.add('hidden');
@@ -1898,10 +1952,12 @@
           if (Array.isArray(arr) && arr.length > 0) {
             arr.forEach((item, i) => {
               if (item.q && Array.isArray(item.options)) {
-                QUESTION_BANK.unshift({ id: `imp_${i}`, subject: item.subject || 'Biology', chapter: item.chapter || 'Imported', pyq: item.pyq || 'Custom', isPro: false, q: item.q, options: item.options, ans: Number(item.ans) || 0, exp: item.exp || '' });
+                const impQ = { id: `imp_${Date.now()}_${i}`, subject: item.subject || 'Biology', chapter: item.chapter || 'Imported', pyq: item.pyq || 'Custom', isPro: false, q: item.q, options: item.options, ans: Number(item.ans) || 0, exp: item.exp || '' };
+                QUESTION_BANK.unshift(impQ);
+                state.customQuestions.unshift(impQ);
               }
             });
-            showToast(`${arr.length} प्रश्न सफलतापूर्वक लोड हो गए!`);
+            saveState(); showToast(`${arr.length} प्रश्न सफलतापूर्वक सेव व लोड हो गए!`);
             if (state.activeTab === 'practice') renderPractice();
           }
         } catch (err) {
@@ -1971,7 +2027,10 @@
       const qt = document.getElementById('adminQText').value.trim();
       const qa = document.getElementById('adminQAns').value.trim();
       if (!qt || !qa) return showToast('प्रश्न और सही उत्तर दोनों लिखें');
-      QUESTION_BANK.unshift({ id: `adm_${Date.now()}`, subject: 'Biology', chapter: 'Teacher Added', pyq: 'Admin', isPro: false, q: qt, options: [qa, 'Option B', 'Option C', 'Option D'], ans: 0, exp: 'Added via Teacher Admin Panel.' });
+      const newAdmQ = { id: `adm_${Date.now()}`, subject: 'Biology', chapter: 'Teacher Added', pyq: 'Admin', isPro: false, q: qt, options: [qa, 'Option B', 'Option C', 'Option D'], ans: 0, exp: 'Added via Teacher Admin Panel.' };
+      QUESTION_BANK.unshift(newAdmQ);
+      state.customQuestions.unshift(newAdmQ);
+      saveState();
       document.getElementById('adminQText').value = '';
       document.getElementById('adminQAns').value = '';
       showToast('नया प्रश्न Question Bank में जुड़ गया!');
@@ -2000,7 +2059,7 @@
           ans: 0,
           exp: `NCERT ${subj} (${chap}) concept explanation.`
         }));
-        lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
+        lastGeneratedBatch.forEach(q => { QUESTION_BANK.unshift(q); state.customQuestions.unshift(q); }); saveState();
         document.getElementById('aiGenDownloadBtn').classList.remove('hidden'); document.getElementById('aiGenCopyBtn').classList.remove('hidden');
         if (state.activeTab === 'practice') renderPractice();
         return;
@@ -2031,7 +2090,7 @@
             ans: Number(item.ans) || 0,
             exp: item.exp || ''
           }));
-          lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
+          lastGeneratedBatch.forEach(q => { QUESTION_BANK.unshift(q); state.customQuestions.unshift(q); }); saveState();
           document.getElementById('aiGenDownloadBtn').classList.remove('hidden'); document.getElementById('aiGenCopyBtn').classList.remove('hidden');
           showToast(`${lastGeneratedBatch.length} नए AI प्रश्न जुड़ गए!`);
           if (state.activeTab === 'practice') renderPractice();
@@ -2091,7 +2150,7 @@
               ans: Number(item.ans) || 0,
               exp: item.exp || ''
             }));
-            lastGeneratedBatch.forEach(q => QUESTION_BANK.unshift(q));
+            lastGeneratedBatch.forEach(q => { QUESTION_BANK.unshift(q); state.customQuestions.unshift(q); }); saveState();
             document.getElementById('aiGenDownloadBtn').classList.remove('hidden'); document.getElementById('aiGenCopyBtn').classList.remove('hidden');
             showToast(`फोटो से ${lastGeneratedBatch.length} प्रश्न बन गए!`);
             if (state.activeTab === 'practice') renderPractice();
@@ -2182,6 +2241,7 @@
   </script>
 </body>
 </html>
+
 
 
 
