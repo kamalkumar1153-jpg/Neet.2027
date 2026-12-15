@@ -1,4 +1,7 @@
 
+
+
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -78,7 +81,7 @@
         <button id="langToggleBtn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/15 hover:bg-white/25 transition">EN/हिं</button>
         <button id="planBadgeBtn" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 flex items-center gap-1 shadow-sm active:scale-95 transition">
           <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-          <span id="planBadgeLabel">FREE</span>
+          <span id="planBadgeLabel">ALL FREE</span>
         </button>
         <button id="openFirebaseBtn" title="Firebase & App Settings" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">
           <i data-lucide="database" class="w-4 h-4"></i>
@@ -530,7 +533,7 @@
         <div id="paywallPlansList" class="space-y-2"></div>
 
         <button id="activateProBtn" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md active:scale-95 transition">
-          Pro अनलॉक करें (Demo Activate)
+          Free Study Access Active ✓
         </button>
       </div>
     </div>
@@ -630,6 +633,13 @@
           <div class="flex gap-1.5">
             <input id="adminQAns" type="text" placeholder="सही उत्तर" class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
             <button id="adminAddQBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Add MCQ</button>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+          <div><b>Disclaimer:</b> Independent NEET practice app (not affiliated with NTA).</div>
+          <button id="openPrivacyBtn" type="button" class="text-indigo-600 font-bold underline inline-block">Read Privacy Policy →</button>
+          <div id="inlinePrivacyBox" class="hidden text-[10px] text-slate-600 pt-1 border-t border-slate-200">
+            Data (scores, bookmarks, settings) is stored locally on your device or optionally synced to your own Firebase DB. Camera/Photos are used only for AI Doubt Solver. Contact: kamalkumar1153@gmail.com
           </div>
         </div>
         <button id="resetAllDataBtn" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs border border-rose-200">
@@ -1070,7 +1080,7 @@
       subjectFilter: 'All',
       practicePage: 0,
       chapterFilter: null,
-      isPro: false,
+      isPro: true,
       selectedPlanId: 'target_neet',
       solvedCount: 0,
       correctCount: 0,
@@ -1179,7 +1189,7 @@
       const acc = state.solvedCount ? Math.round((state.correctCount / state.solvedCount) * 100) : 0;
       document.getElementById('statAccuracy').textContent = `${acc}%`;
       document.getElementById('statBestScore').textContent = state.bestMockScore !== null ? `${state.bestMockScore}/720` : '--/720';
-      document.getElementById('planBadgeLabel').textContent = state.isPro ? 'PRO' : 'FREE';
+      document.getElementById('planBadgeLabel').textContent = 'NEET 2027';
 
       const notesHtml = NCERT_NOTES.slice(0, 2).map(n => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -1656,14 +1666,32 @@
           ⚡ Speedometer: Avg <b>${Math.max(15, Math.round((180*60 - state.mockSecondsLeft) / Math.max(1, correct + wrong)))} sec/question</b>
         </div>
         <div class="flex gap-2">
-          <button id="checkAirAfterMockBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">All India Rank →</button>
-          <button id="downloadScorecardBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇ Scorecard</button>
+          <button id="viewMockSolutionsBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">View Solutions</button>
+          <button id="checkAirAfterMockBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">AIR Rank →</button>
+          <button id="downloadScorecardBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇</button>
         </div>
+        <div id="mockSolutionsBox" class="hidden space-y-2 max-h-60 overflow-y-auto pt-2 border-t border-slate-200"></div>
       `;
       document.getElementById('checkAirAfterMockBtn').addEventListener('click', () => {
         document.getElementById('airScoreSlider').value = scaled720;
         updateAirSimulator(scaled720);
         switchTab('analytics');
+      });
+      document.getElementById('viewMockSolutionsBtn').addEventListener('click', () => {
+        const box = document.getElementById('mockSolutionsBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          const attempted = MOCK_QUESTIONS.filter(q => state.mockAnswers[q.id] !== undefined);
+          box.innerHTML = attempted.length ? attempted.map(q => {
+            const u = state.mockAnswers[q.id];
+            const ok = u === q.ans;
+            return `<div class="p-2.5 rounded-xl text-[11px] border ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+              <div class="font-bold">Q${q.num}: ${ok ? '✓ Correct' : '✗ Wrong'}</div>
+              <div class="text-slate-700 mt-0.5">${q.q}</div>
+              <div class="font-semibold mt-1">Ans: ${String.fromCharCode(65 + q.ans)}. ${q.options[q.ans]}</div>
+            </div>`;
+          }).join('') : '<div class="text-xs text-slate-500">कोई प्रश्न हल नहीं किया गया है।</div>';
+        }
       });
       document.getElementById('downloadScorecardBtn').addEventListener('click', () => {
         const txt = `NEET Prep Pro Scorecard\nStudent: ${state.studentName}\nScore: ${rawScore}/720\nCorrect: ${correct} | Wrong: ${wrong} | Skipped: ${unattempted}`;
@@ -1970,6 +1998,9 @@
         }
       } catch (e) {}
       showToast('Firebase Cloud Save चालू हो गया!');
+    });
+    document.getElementById('openPrivacyBtn').addEventListener('click', () => {
+      document.getElementById('inlinePrivacyBox').classList.toggle('hidden');
     });
     document.getElementById('closeFirebaseBtn').addEventListener('click', () => {
       document.getElementById('firebaseModal').classList.add('hidden');
@@ -2311,6 +2342,7 @@
   </script>
 </body>
 </html>
+
 
 
 
