@@ -1,7 +1,4 @@
 
-
-
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -72,7 +69,7 @@
           <h1 class="text-base font-bold leading-tight tracking-tight">NEET Prep Pro</h1>
           <div class="flex items-center gap-1.5 text-[11px] text-indigo-100">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="firebaseStatusText">Firebase Synced</span>
+            <span id="firebaseStatusText">Saved on Device</span>
           </div>
         </div>
       </div>
@@ -99,7 +96,7 @@
           <div class="flex justify-between items-start">
             <div>
               <p class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Target NEET UG</p>
-              <h2 class="text-xl font-extrabold mt-0.5">30,000+ MCQ Bank</h2>
+              <h2 id="heroTotalBankText" class="text-xl font-extrabold mt-0.5">2,273 Real MCQs</h2>
               <p class="text-xs text-indigo-100 mt-1">NCERT Notes, PYQs, OMR Practice & AI Teacher</p>
             </div>
             <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-1.5 text-center">
@@ -135,21 +132,21 @@
                 <i data-lucide="dna" class="w-4 h-4"></i>
               </div>
               <div class="text-xs font-bold text-slate-800">Biology</div>
-              <div class="text-[10px] text-slate-500">15,000+ MCQs</div>
+              <div id="bioCountText" class="text-[10px] text-slate-500">1,054 MCQs</div>
             </button>
             <button data-subject="Physics" class="subject-quick-btn bg-white border border-slate-200 rounded-2xl p-3 text-left shadow-sm hover:border-blue-500 active:scale-95 transition">
               <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-2">
                 <i data-lucide="atom" class="w-4 h-4"></i>
               </div>
               <div class="text-xs font-bold text-slate-800">Physics</div>
-              <div class="text-[10px] text-slate-500">8,000+ MCQs</div>
+              <div id="phyCountText" class="text-[10px] text-slate-500">525 MCQs</div>
             </button>
             <button data-subject="Chemistry" class="subject-quick-btn bg-white border border-slate-200 rounded-2xl p-3 text-left shadow-sm hover:border-amber-500 active:scale-95 transition">
               <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2">
                 <i data-lucide="flask-conical" class="w-4 h-4"></i>
               </div>
               <div class="text-xs font-bold text-slate-800">Chemistry</div>
-              <div class="text-[10px] text-slate-500">7,500+ MCQs</div>
+              <div id="chemCountText" class="text-[10px] text-slate-500">514 MCQs</div>
             </button>
           </div>
         </div>
@@ -383,8 +380,11 @@
           <button id="aiPhotoBtn" type="button" title="Upload from Gallery" class="bg-white border border-slate-300 text-slate-600 px-2.5 rounded-xl flex items-center justify-center active:scale-95 transition">
             <i data-lucide="image" class="w-4 h-4"></i>
           </button>
+          <button id="aiVoiceBtn" type="button" title="बोलकर डाउट पूछें (Voice Input)" class="bg-white border border-slate-300 text-slate-600 px-2.5 rounded-xl flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
           <input id="aiChatInput" type="text" placeholder="अपना NEET डाउट पूछें (Hindi/English)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-indigo-500" />
-          <button type="submit" class="bg-indigo-600 text-white px-4 rounded-xl flex items-center justify-center active:scale-95 transition">
+          <button type="submit" class="bg-indigo-600 text-white px-3.5 rounded-xl flex items-center justify-center active:scale-95 transition">
             <i data-lucide="send" class="w-4 h-4"></i>
           </button>
         </form>
@@ -525,7 +525,7 @@
         </div>
 
         <div class="bg-indigo-50 rounded-2xl p-3 text-xs text-indigo-900 space-y-1">
-          <div>✓ 30,000+ NCERT MCQs और सभी PYQs अनलॉक</div>
+          <div id="paywallBankText">✓ सभी Real NCERT MCQs और PYQs अनलॉक</div>
           <div>✓ अनलिमिटेड AI Teacher डाउट सॉल्विंग</div>
           <div>✓ Full Mock Tests, OMR & Weak Chapter Analysis</div>
         </div>
@@ -628,12 +628,37 @@
         </div>
 
         <div class="border-t border-slate-200 pt-2.5 space-y-1.5">
-          <label class="text-[11px] font-bold text-slate-700 block">Teacher Admin: Add New MCQ</label>
-          <input id="adminQText" type="text" placeholder="नया प्रश्न लिखें..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
-          <div class="flex gap-1.5">
-            <input id="adminQAns" type="text" placeholder="सही उत्तर" class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
-            <button id="adminAddQBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Add MCQ</button>
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-slate-700">Teacher Admin: Full MCQ Builder</label>
+            <span id="customQCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">0 Added</span>
           </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="adminQSubj" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+              <option value="Biology">Biology</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+            </select>
+            <input id="adminQChap" type="text" placeholder="Chapter (e.g. Cell Cycle)" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" />
+          </div>
+          <input id="adminQText" type="text" placeholder="नया प्रश्न लिखें..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="adminOptA" type="text" placeholder="Option A" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" />
+            <input id="adminOptB" type="text" placeholder="Option B" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" />
+            <input id="adminOptC" type="text" placeholder="Option C" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" />
+            <input id="adminOptD" type="text" placeholder="Option D" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs" />
+          </div>
+          <input id="adminQExp" type="text" placeholder="Explanation (Optional)" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
+          <div class="flex gap-1.5">
+            <select id="adminQAns" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+              <option value="0">Ans: A</option>
+              <option value="1">Ans: B</option>
+              <option value="2">Ans: C</option>
+              <option value="3">Ans: D</option>
+            </select>
+            <button id="adminAddQBtn" type="button" class="flex-1 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Add MCQ</button>
+            <button id="exportCustomQBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇ JSON</button>
+          </div>
+          <div id="customQListBox" class="hidden max-h-36 overflow-y-auto space-y-1.5 pt-1"></div>
         </div>
         <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
           <div><b>Disclaimer:</b> Independent NEET practice app (not affiliated with NTA).</div>
@@ -654,7 +679,7 @@
   </div>
 
   <script>
-    // --- 1. DATA BANK (Sample NCERT MCQs, PYQs & Notes representing 30,000+ Bank) ---
+    // --- 1. DATA BANK (Real NCERT MCQs, PYQs & Notes) ---
     const QUESTION_BANK = [
       {
         id: 'bio1', subject: 'Biology', chapter: 'Cell Cycle & Division', pyq: 'NEET 2023', isPro: false,
@@ -1131,23 +1156,56 @@
       });
     }
 
+    function setSyncBadge(text) {
+      const el = document.getElementById('firebaseStatusText');
+      if (el) el.textContent = text;
+    }
+
     let _fbSyncTimer = null;
     function saveState() {
+      let localOk = false;
       try {
         localStorage.setItem('neet_prep_pro_v1', JSON.stringify(state));
-      } catch (e) {}
+        localOk = true;
+      } catch (e) {
+        try {
+          // Retry with trimmed chat history if storage quota is tight
+          if (Array.isArray(state.aiMessages) && state.aiMessages.length > 20) {
+            state.aiMessages = state.aiMessages.slice(-20);
+          }
+          localStorage.setItem('neet_prep_pro_v1', JSON.stringify(state));
+          localOk = true;
+        } catch (e2) {
+          setSyncBadge('⚠ Storage Blocked!');
+          if (typeof showToast === 'function') showToast('⚠ Save नहीं हुआ: Chrome Storage full या Incognito/blocked है');
+        }
+      }
+      if (localOk && !state.firebaseDbUrl) {
+        setSyncBadge(state.lang === 'hi' ? 'फोन में सेव ✓' : 'Saved on Device ✓');
+      }
       if (state.firebaseDbUrl) {
         clearTimeout(_fbSyncTimer);
-        _fbSyncTimer = setTimeout(() => {
-          const base = state.firebaseDbUrl.replace(/\/+$/, '');
-          const key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
-          fetch(`${base}/neet_users/${key}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state)
-          }).catch(() => {});
-        }, 800);
+        setSyncBadge('Syncing...');
+        _fbSyncTimer = setTimeout(async () => {
+          try {
+            const base = state.firebaseDbUrl.replace(/\/+$/, '');
+            const key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+            const res = await fetch(`${base}/neet_users/${key}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(state)
+            });
+            if (res.ok) {
+              setSyncBadge(state.lang === 'hi' ? 'Cloud सिंक ✓' : 'Cloud Synced ✓');
+            } else {
+              setSyncBadge(`⚠ Sync Error (${res.status})`);
+            }
+          } catch (err) {
+            setSyncBadge('⚠ Cloud Offline');
+          }
+        }, 700);
       }
+      return localOk;
     }
 
     function showToast(msg) {
@@ -1185,6 +1243,20 @@
 
     // --- 4. HOME RENDER ---
     function renderHome() {
+      const bioReal = QUESTION_BANK.filter(q => q.subject === 'Biology').length;
+      const phyReal = QUESTION_BANK.filter(q => q.subject === 'Physics').length;
+      const chemReal = QUESTION_BANK.filter(q => q.subject === 'Chemistry').length;
+      const totalReal = QUESTION_BANK.length + MOCK_QUESTIONS.length;
+      const heroEl = document.getElementById('heroTotalBankText');
+      if (heroEl) heroEl.textContent = `${totalReal.toLocaleString('en-IN')} Real MCQs`;
+      const bioEl = document.getElementById('bioCountText');
+      if (bioEl) bioEl.textContent = `${bioReal.toLocaleString('en-IN')} MCQs`;
+      const phyEl = document.getElementById('phyCountText');
+      if (phyEl) phyEl.textContent = `${phyReal.toLocaleString('en-IN')} MCQs`;
+      const chemEl = document.getElementById('chemCountText');
+      if (chemEl) chemEl.textContent = `${chemReal.toLocaleString('en-IN')} MCQs`;
+      const pwEl = document.getElementById('paywallBankText');
+      if (pwEl) pwEl.textContent = `✓ ${totalReal.toLocaleString('en-IN')} Real NCERT MCQs और PYQs अनलॉक`;
       document.getElementById('statSolved').textContent = state.solvedCount;
       const acc = state.solvedCount ? Math.round((state.correctCount / state.solvedCount) * 100) : 0;
       document.getElementById('statAccuracy').textContent = `${acc}%`;
@@ -1271,11 +1343,7 @@
             </div>
           `;
         }).join('');
-        const pPrev = document.getElementById('pracPrevBtn');
-      const pNext = document.getElementById('pracNextBtn');
-      if (pPrev) pPrev.addEventListener('click', () => { if (state.practicePage > 0) { state.practicePage--; renderPractice(); } });
-      if (pNext) pNext.addEventListener('click', () => { if (state.practicePage < maxP) { state.practicePage++; renderPractice(); } });
-      container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
+        container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
         container.querySelectorAll('.speak-note-btn').forEach(b => b.addEventListener('click', () => {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
@@ -1383,9 +1451,9 @@
       const listQs = sourceQs.slice(startP, startP + P_SIZE);
       const pagBar = `
         <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
-          <button id="pracPrevBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">← Prev</button>
-          <span class="font-bold text-slate-700">${startP + 1}–${startP + listQs.length} of ${sourceQs.length} Qs</span>
-          <button id="pracNextBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Next →</button>
+          <button type="button" class="prac-prev-btn px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700 disabled:opacity-40" ${state.practicePage <= 0 ? 'disabled' : ''}>← Prev</button>
+          <span class="font-bold text-slate-700">${sourceQs.length ? startP + 1 : 0}–${startP + listQs.length} of ${sourceQs.length} Qs</span>
+          <button type="button" class="prac-next-btn px-2.5 py-1 rounded-lg bg-indigo-600 font-bold text-white disabled:opacity-40" ${state.practicePage >= maxP ? 'disabled' : ''}>Next →</button>
         </div>`;
       container.innerHTML = pagBar + listQs.map((q, idx) => {
         const isBookmarked = state.bookmarks.includes(q.id);
@@ -1429,8 +1497,26 @@
             }
           </div>
         `;
-      }).join('');
+      }).join('') + (sourceQs.length > P_SIZE ? pagBar : '');
 
+      container.querySelectorAll('.prac-prev-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.practicePage > 0) {
+            state.practicePage -= 1;
+            renderPractice();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+      container.querySelectorAll('.prac-next-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.practicePage < maxP) {
+            state.practicePage += 1;
+            renderPractice();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
       container.querySelectorAll('.unlock-pro-trigger').forEach(b => b.addEventListener('click', openPaywall));
       container.querySelectorAll('.mcq-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1665,10 +1751,11 @@
         <div class="text-[11px] font-semibold text-slate-600 bg-slate-50 p-2 rounded-xl text-center">
           ⚡ Speedometer: Avg <b>${Math.max(15, Math.round((180*60 - state.mockSecondsLeft) / Math.max(1, correct + wrong)))} sec/question</b>
         </div>
-        <div class="flex gap-2">
-          <button id="viewMockSolutionsBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">View Solutions</button>
-          <button id="checkAirAfterMockBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">AIR Rank →</button>
-          <button id="downloadScorecardBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">⬇</button>
+        <div class="flex gap-1.5">
+          <button id="viewMockSolutionsBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Solutions</button>
+          <button id="checkAirAfterMockBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">AIR →</button>
+          <button id="shareMockWaBtn" class="px-3 py-2.5 rounded-xl bg-green-600 text-white text-xs font-bold" title="Share on WhatsApp">Share</button>
+          <button id="downloadScorecardBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold" title="Download Scorecard">⬇</button>
         </div>
         <div id="mockSolutionsBox" class="hidden space-y-2 max-h-60 overflow-y-auto pt-2 border-t border-slate-200"></div>
       `;
@@ -1692,6 +1779,11 @@
             </div>`;
           }).join('') : '<div class="text-xs text-slate-500">कोई प्रश्न हल नहीं किया गया है।</div>';
         }
+      });
+      document.getElementById('shareMockWaBtn').addEventListener('click', () => {
+        const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+        const msg = `🎯 NEET Prep Pro 2027 Mock Result\nStudent: ${state.studentName}\nScore: ${rawScore}/720\n✅ Correct: ${correct} | ❌ Wrong: ${wrong} | ⏭ Skipped: ${unattempted}\n📊 Accuracy: ${acc}%\nPractice Free: https://kamalkumar1153-jpg.github.io/Neet.2027/`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
       });
       document.getElementById('downloadScorecardBtn').addEventListener('click', () => {
         const txt = `NEET Prep Pro Scorecard\nStudent: ${state.studentName}\nScore: ${rawScore}/720\nCorrect: ${correct} | Wrong: ${wrong} | Skipped: ${unattempted}`;
@@ -1971,6 +2063,7 @@
       document.getElementById('studentNameInput').value = state.studentName || '';
       document.getElementById('geminiKeyInput').value = state.geminiKey || '';
       document.getElementById('firebaseDbUrlInput').value = state.firebaseDbUrl || '';
+      if (typeof renderCustomQList === 'function') renderCustomQList();
       document.getElementById('firebaseModal').classList.remove('hidden');
     });
 
@@ -1982,22 +2075,46 @@
         return showToast('Firebase Cloud Sync बंद किया गया');
       }
       state.firebaseDbUrl = url;
-      saveState();
+      const key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
       try {
-        const key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
         const r = await fetch(`${url}/neet_users/${key}.json`);
-        if (r.ok) {
-          const cloud = await r.json();
-          if (cloud && typeof cloud === 'object') {
-            state = { ...state, ...cloud, firebaseDbUrl: url };
+        if (!r.ok) {
+          setSyncBadge(`⚠ Sync Error (${r.status})`);
+          return showToast(`Firebase Error ${r.status}: Rules या URL चेक करें`);
+        }
+        const cloud = await r.json();
+        if (cloud && typeof cloud === 'object') {
+          state = { ...state, ...cloud, firebaseDbUrl: url };
+          if (Array.isArray(state.customQuestions)) {
+            state.customQuestions.slice().reverse().forEach(cq => {
+              if (cq && !QUESTION_BANK.some(x => x.id === cq.id)) QUESTION_BANK.unshift(cq);
+            });
+          }
+          saveState();
+          renderHome();
+          if (state.activeTab === 'practice') renderPractice();
+          setSyncBadge('Cloud Synced ✓');
+          return showToast('Firebase क्लाउड से डेटा लोड हो गया!');
+        } else {
+          // Node empty: push current local state immediately
+          const putRes = await fetch(`${url}/neet_users/${key}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (putRes.ok) {
             saveState();
-            renderHome();
-            showToast('Firebase क्लाउड डेटा सिंक हो गया!');
-            return;
+            setSyncBadge('Cloud Synced ✓');
+            return showToast('Firebase पर आपका डेटा सेव हो गया!');
+          } else {
+            setSyncBadge(`⚠ Sync Error (${putRes.status})`);
+            return showToast(`Firebase Write Error ${putRes.status}: Rules चेक करें`);
           }
         }
-      } catch (e) {}
-      showToast('Firebase Cloud Save चालू हो गया!');
+      } catch (e) {
+        setSyncBadge('⚠ Cloud Offline');
+        showToast('Firebase से कनेक्ट नहीं हो सका (URL या इंटरनेट चेक करें)');
+      }
     });
     document.getElementById('openPrivacyBtn').addEventListener('click', () => {
       document.getElementById('inlinePrivacyBox').classList.toggle('hidden');
@@ -2049,7 +2166,7 @@
     document.getElementById('langToggleBtn').addEventListener('click', () => {
       state.lang = state.lang === 'en' ? 'hi' : 'en';
       document.getElementById('langToggleBtn').textContent = state.lang === 'hi' ? 'हिं/EN' : 'EN/हिं';
-      document.getElementById('firebaseStatusText').textContent = state.lang === 'hi' ? 'Firebase सिंक सक्रिय' : 'Firebase Synced';
+      setSyncBadge(state.firebaseDbUrl ? (state.lang === 'hi' ? 'Cloud सिंक ✓' : 'Cloud Synced ✓') : (state.lang === 'hi' ? 'फोन में सेव ✓' : 'Saved on Device ✓'));
       saveState();
       showToast(state.lang === 'hi' ? 'भाषा: हिंदी/हिंग्लिश मोड सक्रिय' : 'Language: English Mode Active');
     });
@@ -2148,20 +2265,122 @@
       showToast('रेफरल लिंक कॉपी हुआ! 7 दिन का Pro + 100 Coins मिले');
     });
 
-    // Teacher Admin Add MCQ
+    // Teacher Admin Full 4-Option MCQ Builder + Manage/Export Custom Questions
+    function renderCustomQList() {
+      const badge = document.getElementById('customQCountBadge');
+      const box = document.getElementById('customQListBox');
+      if (!badge || !box) return;
+      const list = Array.isArray(state.customQuestions) ? state.customQuestions : [];
+      badge.textContent = `${list.length} Added`;
+      if (!list.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = list.slice(0, 15).map(cq => `
+        <div class="flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 text-[10px]">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-indigo-700">${cq.subject || 'Bio'} • ${cq.chapter || 'Custom'}</div>
+            <div class="text-slate-700 truncate">${cq.q}</div>
+          </div>
+          <button type="button" data-del-cq="${cq.id}" class="del-cq-btn text-rose-600 font-bold px-1.5 py-0.5 rounded bg-rose-50 shrink-0">Delete</button>
+        </div>
+      `).join('');
+      box.querySelectorAll('.del-cq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-cq');
+          state.customQuestions = state.customQuestions.filter(item => item.id !== id);
+          const idx = QUESTION_BANK.findIndex(item => item.id === id);
+          if (idx > -1) QUESTION_BANK.splice(idx, 1);
+          saveState();
+          renderCustomQList();
+          renderHome();
+          if (state.activeTab === 'practice') renderPractice();
+          showToast('कस्टम प्रश्न हटा दिया गया');
+        });
+      });
+    }
+
     document.getElementById('adminAddQBtn').addEventListener('click', () => {
+      const subj = document.getElementById('adminQSubj').value;
+      const chap = document.getElementById('adminQChap').value.trim() || 'Teacher Added';
       const qt = document.getElementById('adminQText').value.trim();
-      const qa = document.getElementById('adminQAns').value.trim();
-      if (!qt || !qa) return showToast('प्रश्न और सही उत्तर दोनों लिखें');
-      const newAdmQ = { id: `adm_${Date.now()}`, subject: 'Biology', chapter: 'Teacher Added', pyq: 'Admin', isPro: false, q: qt, options: [qa, 'Option B', 'Option C', 'Option D'], ans: 0, exp: 'Added via Teacher Admin Panel.' };
+      const optA = document.getElementById('adminOptA').value.trim();
+      const optB = document.getElementById('adminOptB').value.trim();
+      const optC = document.getElementById('adminOptC').value.trim();
+      const optD = document.getElementById('adminOptD').value.trim();
+      const ansIdx = Number(document.getElementById('adminQAns').value);
+      const exp = document.getElementById('adminQExp').value.trim() || 'Added via Teacher Admin Panel.';
+      if (!qt || !optA || !optB) return showToast('प्रश्न और कम से कम Option A, B लिखें');
+      const newAdmQ = {
+        id: `adm_${Date.now()}`,
+        subject: subj,
+        chapter: chap,
+        pyq: 'Admin',
+        isPro: false,
+        q: qt,
+        options: [optA, optB, optC || 'None of the above', optD || 'All of the above'],
+        ans: ansIdx,
+        exp: exp
+      };
       QUESTION_BANK.unshift(newAdmQ);
       state.customQuestions.unshift(newAdmQ);
       saveState();
-      document.getElementById('adminQText').value = '';
-      document.getElementById('adminQAns').value = '';
-      showToast('नया प्रश्न Question Bank में जुड़ गया!');
-      if (state.activeTab === 'practice') renderPractice();
+      ['adminQText', 'adminOptA', 'adminOptB', 'adminOptC', 'adminOptD', 'adminQExp'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      renderCustomQList();
+      showToast('नया 4-Option प्रश्न Question Bank में जुड़ गया!');
+      renderHome();
+          if (state.activeTab === 'practice') renderPractice();
     });
+
+    document.getElementById('exportCustomQBtn').addEventListener('click', () => {
+      const list = Array.isArray(state.customQuestions) ? state.customQuestions : [];
+      if (!list.length) return showToast('पहले कोई कस्टम प्रश्न जोड़ें');
+      triggerMobileDownload(JSON.stringify(list, null, 2), 'NEET_Custom_Questions.json', 'application/json');
+      showToast(`${list.length} कस्टम प्रश्न JSON में एक्सपोर्ट हो रहे हैं`);
+    });
+
+    // AI Teacher Voice Doubt Input (Web Speech API)
+    const aiVoiceBtn = document.getElementById('aiVoiceBtn');
+    if (aiVoiceBtn) {
+      let speechRec = null;
+      aiVoiceBtn.addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return showToast('आपके ब्राउज़र में Voice Input सपोर्ट नहीं है');
+        if (speechRec) {
+          speechRec.stop();
+          return;
+        }
+        speechRec = new SR();
+        speechRec.lang = state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+        speechRec.interimResults = false;
+        aiVoiceBtn.classList.add('bg-rose-100', 'text-rose-700', 'border-rose-300');
+        showToast('बोलिए... AI Teacher सुन रहा है');
+        speechRec.onresult = (ev) => {
+          const transcript = ev.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            const inp = document.getElementById('aiChatInput');
+            inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
+            showToast('आवाज़ टेक्स्ट में बदल गई!');
+          }
+        };
+        speechRec.onerror = () => showToast('आवाज़ साफ़ नहीं मिली, दोबारा कोशिश करें');
+        speechRec.onend = () => {
+          aiVoiceBtn.classList.remove('bg-rose-100', 'text-rose-700', 'border-rose-300');
+          speechRec = null;
+        };
+        try {
+          speechRec.start();
+        } catch (err) {
+          aiVoiceBtn.classList.remove('bg-rose-100', 'text-rose-700', 'border-rose-300');
+          speechRec = null;
+          showToast('माइक शुरू नहीं हो सका, परमिशन चेक करें');
+        }
+      });
+    }
 
     // 1-Click Gemini AI Question Generator
     let lastGeneratedBatch = [];
@@ -2337,11 +2556,42 @@
     });
 
     // Init
+    document.getElementById('langToggleBtn').textContent = state.lang === 'hi' ? 'हिं/EN' : 'EN/हिं';
+    try {
+      const testKey = '__neet_ls_test__';
+      localStorage.setItem(testKey, '1');
+      localStorage.removeItem(testKey);
+      setSyncBadge(state.firebaseDbUrl ? (state.lang === 'hi' ? 'Cloud कनेक्ट हो रहा...' : 'Connecting Cloud...') : (state.lang === 'hi' ? 'फोन में सेव ✓' : 'Saved on Device ✓'));
+    } catch (e) {
+      setSyncBadge('⚠ Storage Blocked!');
+    }
+    if (state.firebaseDbUrl) {
+      const _base = state.firebaseDbUrl.replace(/\/+$/, '');
+      const _key = (state.studentName || 'student').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+      fetch(`${_base}/neet_users/${_key}.json`)
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(cloud => {
+          if (cloud && typeof cloud === 'object') {
+            state = { ...state, ...cloud, firebaseDbUrl: _base };
+            if (Array.isArray(state.customQuestions)) {
+              state.customQuestions.slice().reverse().forEach(cq => {
+                if (cq && !QUESTION_BANK.some(x => x.id === cq.id)) QUESTION_BANK.unshift(cq);
+              });
+            }
+            try { localStorage.setItem('neet_prep_pro_v1', JSON.stringify(state)); } catch (e) {}
+            renderHome();
+            if (state.activeTab === 'practice') renderPractice();
+          }
+          setSyncBadge(state.lang === 'hi' ? 'Cloud सिंक ✓' : 'Cloud Synced ✓');
+        })
+        .catch(() => setSyncBadge('⚠ Cloud Sync Off'));
+    }
     renderHome();
     lucide.createIcons();
   </script>
 </body>
 </html>
+
 
 
 
