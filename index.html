@@ -120,6 +120,23 @@
           </div>
         </div>
 
+        <!-- Video Learning System Quick Launch (v23) -->
+        <button type="button" id="homeOpenVideosBtn" class="w-full text-left rounded-2xl bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 border border-blue-500/30 p-3.5 shadow-md flex items-center justify-between gap-3 active:scale-[0.99] transition">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow shrink-0">
+              <i data-lucide="play-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-white">NEET 2027 Video System</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-500/25 text-cyan-300 border border-cyan-400/30">NEW</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-0.5" id="homeVideoSub">Biology • Physics • Chemistry NCERT Lectures</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-cyan-300 shrink-0">Open →</span>
+        </button>
+
         <!-- Daily Goal & Study Focus Timer (v22) -->
         <div id="focusTimerCard" class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -539,10 +556,214 @@
         </div>
       </section>
 
+
+      <!-- VIDEO LEARNING SYSTEM TAB (v23 - Premium Dark + Blue Theme) -->
+      <section id="tab-videos" class="hidden space-y-3 bg-slate-950 text-slate-100 -mx-3 px-3 pt-3 pb-6 rounded-2xl min-h-[75vh]">
+        <!-- Dark+Blue Dashboard Header -->
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border border-blue-500/30 p-4 shadow-lg">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">NEET UG 2027</span>
+                <span id="vidCloudBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Firebase Ready</span>
+              </div>
+              <h2 class="text-lg font-extrabold text-white mt-0.5">Video Learning System</h2>
+              <p class="text-[11px] text-slate-300 mt-0.5">NCERT Chapter-wise Lectures, One-Shot, PYQs & Numericals</p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <button type="button" id="openAdminVideoBtn" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shadow flex items-center gap-1">
+                <span>+ Admin</span>
+              </button>
+              <button type="button" id="togglePremiumPreviewBtn" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                👑 Premium Active
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Metrics Row -->
+          <div class="grid grid-cols-4 gap-1.5 mt-3 text-center">
+            <div class="rounded-xl bg-slate-900/70 border border-blue-500/20 p-2">
+              <div id="vidStatWatched" class="text-sm font-extrabold text-cyan-300">0</div>
+              <div class="text-[9px] text-slate-400">Watched</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-blue-500/20 p-2">
+              <div id="vidStatChaptersDone" class="text-sm font-extrabold text-emerald-300">0</div>
+              <div class="text-[9px] text-slate-400">Ch. Done</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-blue-500/20 p-2">
+              <div id="vidStatTotalCh" class="text-sm font-extrabold text-blue-300">0</div>
+              <div class="text-[9px] text-slate-400">Chapters</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 border border-blue-500/20 p-2">
+              <div id="vidStatPct" class="text-sm font-extrabold text-amber-300">0%</div>
+              <div class="text-[9px] text-slate-400">Complete</div>
+            </div>
+          </div>
+
+          <!-- Overall Chapter Completion Bar -->
+          <div class="mt-2.5">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span>Overall Video Progress</span>
+              <span id="vidSyncStatusText">Device + Firebase</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="vidOverallBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded YouTube Video Player Card -->
+        <div id="vidPlayerCard" class="rounded-2xl bg-slate-900 border border-blue-500/30 overflow-hidden shadow-lg">
+          <div class="relative w-full aspect-video bg-slate-950 flex items-center justify-center" id="vidPlayerStage">
+            <div id="ytPlayerMount" class="w-full h-full hidden"></div>
+            <div id="vidEmptyPlayer" class="p-4 text-center space-y-2.5">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-cyan-300">
+                <i data-lucide="play" class="w-6 h-6"></i>
+              </div>
+              <p class="text-xs font-bold text-slate-200" id="vidEmptyTitle">Select any Chapter Video Lecture</p>
+              <p class="text-[11px] text-slate-400 max-w-xs mx-auto" id="vidEmptyDesc">YouTube lecture play karein ya Admin panel se apna favourite YouTube URL save karein.</p>
+              <div class="flex items-center justify-center gap-2 flex-wrap">
+                <a id="vidYtSearchLink" href="https://www.youtube.com/results?search_query=NEET+2027+Biology+One+Shot" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold">
+                  Search on YouTube
+                </a>
+                <button type="button" id="vidQuickAttachBtn" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
+                  + Attach YouTube URL
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Video Info & Controls -->
+          <div class="p-3 space-y-2.5 border-t border-slate-800">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="vidActiveSubject" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">Biology</span>
+                  <span id="vidActiveCategory" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">One Shot</span>
+                  <span id="vidActiveLang" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Hindi</span>
+                  <span id="vidActiveAccess" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">FREE</span>
+                </div>
+                <h3 id="vidActiveTitle" class="text-sm font-bold text-white mt-1 leading-snug">Ready to watch NEET UG 2027 Lectures</h3>
+                <p id="vidActiveChapter" class="text-[11px] text-slate-400">Choose a chapter below</p>
+              </div>
+              <button type="button" id="vidMarkWatchedBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-700 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0">
+                ✓ Mark Watched
+              </button>
+            </div>
+
+            <!-- Speed, Quality, Fullscreen, Prev/Next -->
+            <div class="flex items-center justify-between gap-1.5 flex-wrap pt-1 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="vidPrevBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">← Prev</button>
+                <button type="button" id="vidNextBtn" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-[11px] font-bold text-white">Next →</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="vidSpeedSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-bold rounded-lg px-1.5 py-1" title="Playback Speed">
+                  <option value="0.5">0.5x</option>
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="1.75">1.75x</option>
+                  <option value="2">2x</option>
+                </select>
+                <select id="vidQualitySelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-bold rounded-lg px-1.5 py-1" title="Video Quality">
+                  <option value="default">Auto</option>
+                  <option value="hd1080">1080p</option>
+                  <option value="hd720">720p</option>
+                  <option value="large">480p</option>
+                  <option value="medium">360p</option>
+                  <option value="small">240p</option>
+                </select>
+                <button type="button" id="vidFullscreenBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="Full Screen">⛶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Continue Watching Strip -->
+        <div id="vidContinueWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-cyan-300 uppercase tracking-wider">▶ Continue Watching</h3>
+            <button type="button" id="vidHistoryToggleBtn" class="text-[10px] font-bold text-blue-300 hover:underline">History</button>
+          </div>
+          <div id="vidContinueList" class="flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+
+        <!-- Video History Drawer -->
+        <div id="vidHistoryPanel" class="hidden rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-white">🕒 Video History</h3>
+            <button type="button" id="vidClearHistoryBtn" class="text-[10px] font-bold text-rose-400">Clear</button>
+          </div>
+          <div id="vidHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2.5">
+          <div class="relative">
+            <input id="vidSearchInput" type="text" placeholder="Search chapter, lecture, PYQ, concept..." class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 px-3 py-2 text-xs focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <!-- Subject Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto">
+            <button type="button" data-vs="All" class="vid-subj-btn px-3 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white shrink-0">All</button>
+            <button type="button" data-vs="Biology" class="vid-subj-btn px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">Biology</button>
+            <button type="button" data-vs="Physics" class="vid-subj-btn px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">Physics</button>
+            <button type="button" data-vs="Chemistry" class="vid-subj-btn px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">Chemistry</button>
+          </div>
+
+          <!-- Chapter + Language + Access Dropdowns -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="vidChapterSelect" class="col-span-3 bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-2">
+              <option value="All">All NCERT Chapters</option>
+            </select>
+            <select id="vidCategorySelect" class="bg-slate-950 border border-slate-700 text-slate-200 text-[10px] font-bold rounded-xl px-1.5 py-1.5">
+              <option value="All">All Types</option>
+              <option value="Complete Chapter Lecture">Complete</option>
+              <option value="Short Revision Video">Short Rev</option>
+              <option value="One Shot Lecture">One Shot</option>
+              <option value="Important Concepts">Concepts</option>
+              <option value="NEET PYQ Explanation">PYQ</option>
+              <option value="Numerical Practice">Numerical</option>
+            </select>
+            <select id="vidLangSelect" class="bg-slate-950 border border-slate-700 text-slate-200 text-[10px] font-bold rounded-xl px-1.5 py-1.5">
+              <option value="All">All Lang</option>
+              <option value="Hindi">Hindi</option>
+              <option value="English">English</option>
+            </select>
+            <select id="vidAccessSelect" class="bg-slate-950 border border-slate-700 text-slate-200 text-[10px] font-bold rounded-xl px-1.5 py-1.5">
+              <option value="All">All Access</option>
+              <option value="free">Free Only</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chapter Completion Progress Summary (when chapter selected or top chapters) -->
+        <div id="vidChapterProgressCard" class="rounded-2xl bg-slate-900 border border-blue-500/20 p-3 hidden">
+          <div class="flex items-center justify-between text-xs">
+            <span id="vidChProgTitle" class="font-bold text-white truncate pr-2">Chapter Progress</span>
+            <span id="vidChProgPct" class="font-extrabold text-cyan-300 shrink-0">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
+            <div id="vidChProgBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400" style="width:0%"></div>
+          </div>
+          <p id="vidChProgSub" class="text-[10px] text-slate-400 mt-1">0 / 6 lectures completed</p>
+        </div>
+
+        <!-- Video Cards List -->
+        <div class="flex items-center justify-between px-0.5">
+          <span id="vidResultCount" class="text-[11px] font-bold text-slate-400">0 videos</span>
+          <button type="button" id="vidSyncNowBtn" class="text-[10px] font-bold text-cyan-300 hover:underline">↻ Sync Firebase</button>
+        </div>
+        <div id="vidCardsList" class="space-y-2.5"></div>
+      </section>
+
     </main>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-5 py-1.5 z-30">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-6 py-1.5 z-30">
       <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1 text-indigo-600">
         <i data-lucide="home" class="w-5 h-5"></i>
         <span class="text-[10px] font-semibold mt-0.5">Home</span>
@@ -558,6 +779,10 @@
       <button data-tab="ai" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
         <i data-lucide="bot" class="w-5 h-5"></i>
         <span class="text-[10px] font-semibold mt-0.5">AI Teacher</span>
+      </button>
+      <button data-tab="videos" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
+        <i data-lucide="play-circle" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Videos</span>
       </button>
       <button data-tab="analytics" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500">
         <i data-lucide="line-chart" class="w-5 h-5"></i>
@@ -1320,6 +1545,7 @@
       if (tabName === 'mock') renderMock();
       if (tabName === 'ai') renderAiChat();
       if (tabName === 'analytics') renderAnalytics();
+      if (tabName === 'videos' && typeof renderVideos === 'function') renderVideos();
       if (tabName === 'home') renderHome();
       saveState();
       lucide.createIcons();
@@ -3011,9 +3237,952 @@
       syncDailyAndDiagramUI();
     })();
 
+  
+    // --- v23: NEET UG 2027 Professional Video Learning System ---
+    const DEFAULT_VIDEO_FIREBASE_URL = 'https://neet-2027-9792f-default-rtdb.firebaseio.com';
+
+    const VIDEO_CATEGORIES = [
+      'Complete Chapter Lecture',
+      'Short Revision Video',
+      'One Shot Lecture',
+      'Important Concepts',
+      'NEET PYQ Explanation',
+      'Numerical Practice'
+    ];
+
+    const NCERT_VIDEO_CHAPTERS = {
+      Biology: [
+        'The Living World', 'Biological Classification', 'Plant Kingdom', 'Animal Kingdom',
+        'Morphology of Flowering Plants', 'Anatomy of Flowering Plants', 'Structural Organisation in Animals',
+        'Cell: The Unit of Life', 'Biomolecules', 'Cell Cycle and Cell Division',
+        'Photosynthesis in Higher Plants', 'Respiration in Plants', 'Plant Growth and Development',
+        'Breathing and Exchange of Gases', 'Body Fluids and Circulation', 'Excretory Products and their Elimination',
+        'Locomotion and Movement', 'Neural Control and Coordination', 'Chemical Coordination and Integration',
+        'Sexual Reproduction in Flowering Plants', 'Human Reproduction', 'Reproductive Health',
+        'Principles of Inheritance and Variation', 'Molecular Basis of Inheritance', 'Evolution',
+        'Human Health and Disease', 'Microbes in Human Welfare', 'Biotechnology: Principles and Processes',
+        'Biotechnology and its Applications', 'Organisms and Populations', 'Ecosystem',
+        'Biodiversity and Conservation'
+      ],
+      Physics: [
+        'Units and Measurements', 'Motion in a Straight Line', 'Motion in a Plane', 'Laws of Motion',
+        'Work, Energy and Power', 'System of Particles and Rotational Motion', 'Gravitation',
+        'Mechanical Properties of Solids', 'Mechanical Properties of Fluids', 'Thermal Properties of Matter',
+        'Thermodynamics', 'Kinetic Theory', 'Oscillations', 'Waves',
+        'Electric Charges and Fields', 'Electrostatic Potential and Capacitance', 'Current Electricity',
+        'Moving Charges and Magnetism', 'Magnetism and Matter', 'Electromagnetic Induction',
+        'Alternating Current', 'Electromagnetic Waves', 'Ray Optics and Optical Instruments',
+        'Wave Optics', 'Dual Nature of Radiation and Matter', 'Atoms', 'Nuclei',
+        'Semiconductor Electronics'
+      ],
+      Chemistry: [
+        'Some Basic Concepts of Chemistry', 'Structure of Atom', 'Classification of Elements and Periodicity',
+        'Chemical Bonding and Molecular Structure', 'Chemical Thermodynamics', 'Equilibrium',
+        'Redox Reactions', 'Organic Chemistry: Basic Principles', 'Hydrocarbons',
+        'Solutions', 'Electrochemistry', 'Chemical Kinetics', 'd- and f-Block Elements',
+        'Coordination Compounds', 'Haloalkanes and Haloarenes', 'Alcohols, Phenols and Ethers',
+        'Aldehydes, Ketones and Carboxylic Acids', 'Amines', 'Biomolecules (Chemistry)',
+        'p-Block Elements', 'Principles Related to Practical Chemistry'
+      ]
+    };
+
+    const VIDEO_STORAGE_KEY = 'neet_2027_video_system_v23';
+
+    const videoState = {
+      customVideos: {},   // id -> video object (admin saved/edited/overridden)
+      deletedIds: {},     // id -> true (soft delete for built-in slots)
+      watched: {},        // id -> true
+      history: [],        // [{id, title, subject, chapter, category, ts}]
+      lastVideoId: null,
+      activeVideoId: null,
+      subjectFilter: 'All',
+      chapterFilter: 'All',
+      categoryFilter: 'All',
+      langFilter: 'All',
+      accessFilter: 'All',
+      search: ''
+    };
+
+    let ytPlayerInstance = null;
+    let ytApiReady = false;
+    let ytLoadedVideoId = null;
+
+    function loadVideoStateLocal() {
+      try {
+        const raw = localStorage.getItem(VIDEO_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.customVideos) videoState.customVideos = parsed.customVideos;
+          if (parsed.deletedIds) videoState.deletedIds = parsed.deletedIds;
+          if (parsed.watched) videoState.watched = parsed.watched;
+          if (Array.isArray(parsed.history)) videoState.history = parsed.history;
+          if (parsed.lastVideoId) videoState.lastVideoId = parsed.lastVideoId;
+        }
+      } catch (e) {}
+    }
+
+    function saveVideoStateLocal() {
+      try {
+        localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify({
+          customVideos: videoState.customVideos,
+          deletedIds: videoState.deletedIds,
+          watched: videoState.watched,
+          history: videoState.history.slice(0, 40),
+          lastVideoId: videoState.lastVideoId
+        }));
+      } catch (e) {}
+    }
+
+    function getVideoFirebaseBase() {
+      const configured = (typeof state !== 'undefined' && state.firebaseDbUrl) ? state.firebaseDbUrl.trim() : '';
+      return (configured || DEFAULT_VIDEO_FIREBASE_URL).replace(/\/+$/, '');
+    }
+
+    function getVideoStudentKey() {
+      const name = (typeof state !== 'undefined' && state.studentName) ? state.studentName : 'himanshi';
+      return name.replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase() || 'himanshi';
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const s = String(url).trim();
+      const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      return '';
+    }
+
+    function getVideoThumb(vid) {
+      if (vid.thumbnail && vid.thumbnail.trim()) return vid.thumbnail.trim();
+      const ytId = extractYouTubeId(vid.url);
+      if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      return '';
+    }
+
+    function slugifyVid(str) {
+      return String(str).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    }
+
+    // Build complete chapter-wise catalog (all 3 subjects × all NCERT chapters × 6 lecture types)
+    function buildAllVideoCatalog() {
+      const list = [];
+      const seen = new Set();
+
+      Object.entries(NCERT_VIDEO_CHAPTERS).forEach(([subject, chapters]) => {
+        chapters.forEach((chapter, cIdx) => {
+          VIDEO_CATEGORIES.forEach((category, kIdx) => {
+            const id = `v_${slugifyVid(subject)}_${cIdx}_${kIdx}`;
+            if (videoState.deletedIds[id]) return;
+            const override = videoState.customVideos[id];
+            const isPrem = (kIdx === 2 || kIdx === 5); // One Shot & Numerical default marked Premium badge
+            const item = override ? { ...override, id } : {
+              id,
+              subject,
+              chapter,
+              category,
+              title: `${chapter} — ${category}`,
+              url: '',
+              language: (kIdx % 2 === 0) ? 'Hindi' : 'English',
+              thumbnail: '',
+              access: isPrem ? 'premium' : 'free',
+              isSeed: true
+            };
+            list.push(item);
+            seen.add(id);
+          });
+        });
+      });
+
+      // Add extra custom admin videos not tied to a seed ID
+      Object.entries(videoState.customVideos).forEach(([id, v]) => {
+        if (!seen.has(id) && !videoState.deletedIds[id]) {
+          list.unshift({ ...v, id });
+        }
+      });
+
+      return list;
+    }
+
+    function getFilteredVideos() {
+      const catalog = buildAllVideoCatalog();
+      const q = (videoState.search || '').trim().toLowerCase();
+      return catalog.filter(v => {
+        if (videoState.subjectFilter !== 'All' && v.subject !== videoState.subjectFilter) return false;
+        if (videoState.chapterFilter !== 'All' && v.chapter !== videoState.chapterFilter) return false;
+        if (videoState.categoryFilter !== 'All' && v.category !== videoState.categoryFilter) return false;
+        if (videoState.langFilter !== 'All' && v.language !== videoState.langFilter) return false;
+        if (videoState.accessFilter !== 'All' && v.access !== videoState.accessFilter) return false;
+        if (q) {
+          const hay = `${v.title} ${v.subject} ${v.chapter} ${v.category} ${v.language}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getTotalChapterCount() {
+      return Object.values(NCERT_VIDEO_CHAPTERS).reduce((acc, arr) => acc + arr.length, 0);
+    }
+
+    function getChapterCompletion(subject, chapter) {
+      const all = buildAllVideoCatalog().filter(v => v.subject === subject && v.chapter === chapter);
+      if (!all.length) return { done: 0, total: 0, pct: 0 };
+      const done = all.filter(v => !!videoState.watched[v.id]).length;
+      return { done, total: all.length, pct: Math.round((done / all.length) * 100) };
+    }
+
+    function setVidSyncStatus(text, ok = true) {
+      const b = document.getElementById('vidCloudBadge');
+      const s = document.getElementById('vidSyncStatusText');
+      if (b) {
+        b.textContent = text;
+        b.className = ok
+          ? 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+          : 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+      }
+      if (s) s.textContent = text;
+    }
+
+    async function pushVideoProgressToFirebase() {
+      try {
+        const base = getVideoFirebaseBase();
+        const key = getVideoStudentKey();
+        await fetch(`${base}/students/${key}/video_progress.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            watched: videoState.watched,
+            lastVideoId: videoState.lastVideoId,
+            history: videoState.history.slice(0, 40),
+            updatedAt: new Date().toISOString()
+          })
+        });
+        setVidSyncStatus('Cloud Synced ✓', true);
+      } catch (e) {
+        setVidSyncStatus('Saved Offline', false);
+      }
+    }
+
+    async function pushAdminVideosToFirebase() {
+      try {
+        const base = getVideoFirebaseBase();
+        await fetch(`${base}/video_library/videos.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customVideos: videoState.customVideos,
+            deletedIds: videoState.deletedIds,
+            updatedAt: new Date().toISOString()
+          })
+        });
+        setVidSyncStatus('Admin Synced ✓', true);
+      } catch (e) {
+        setVidSyncStatus('Saved Offline', false);
+      }
+    }
+
+    async function pullVideosFromFirebase(showMsg = false) {
+      setVidSyncStatus('Syncing...', true);
+      try {
+        const base = getVideoFirebaseBase();
+        const key = getVideoStudentKey();
+        const [libRes, progRes] = await Promise.all([
+          fetch(`${base}/video_library/videos.json`),
+          fetch(`${base}/students/${key}/video_progress.json`)
+        ]);
+        if (libRes.ok) {
+          const libData = await libRes.json();
+          if (libData && typeof libData === 'object') {
+            if (libData.customVideos) videoState.customVideos = { ...videoState.customVideos, ...libData.customVideos };
+            if (libData.deletedIds) videoState.deletedIds = { ...videoState.deletedIds, ...libData.deletedIds };
+          }
+        }
+        if (progRes.ok) {
+          const progData = await progRes.json();
+          if (progData && typeof progData === 'object') {
+            if (progData.watched) videoState.watched = { ...videoState.watched, ...progData.watched };
+            if (progData.lastVideoId) videoState.lastVideoId = progData.lastVideoId;
+            if (Array.isArray(progData.history) && progData.history.length) {
+              const seen = new Set();
+              const merged = [...progData.history, ...videoState.history].filter(h => {
+                if (!h || !h.id || seen.has(h.id + h.ts)) return false;
+                seen.add(h.id + h.ts);
+                return true;
+              });
+              videoState.history = merged.slice(0, 40);
+            }
+          }
+        }
+        saveVideoStateLocal();
+        setVidSyncStatus('Cloud Synced ✓', true);
+        if (typeof renderVideos === 'function') renderVideos();
+        if (showMsg && typeof showToast === 'function') showToast('Firebase Video Progress Sync हो गया ✓');
+      } catch (e) {
+        setVidSyncStatus('Offline Mode', false);
+      }
+    }
+
+    function ensureYouTubeIframeAPI(callback) {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        callback();
+        return;
+      }
+      const prevCb = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        if (typeof prevCb === 'function') prevCb();
+        callback();
+      };
+      if (!document.getElementById('yt-iframe-api-script')) {
+        const tag = document.createElement('script');
+        tag.id = 'yt-iframe-api-script';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+    }
+
+    function playVideoItem(vid) {
+      if (!vid) return;
+      if (vid.access === 'premium' && typeof state !== 'undefined' && !state.isPro) {
+        if (typeof showToast === 'function') showToast('👑 Yeh Premium Lecture hai — Unlock karke dekhein!');
+        return;
+      }
+
+      videoState.activeVideoId = vid.id;
+      videoState.lastVideoId = vid.id;
+
+      // Update history (keep latest at top)
+      videoState.history = videoState.history.filter(h => h.id !== vid.id);
+      videoState.history.unshift({
+        id: vid.id,
+        title: vid.title,
+        subject: vid.subject,
+        chapter: vid.chapter,
+        category: vid.category,
+        ts: Date.now()
+      });
+      videoState.history = videoState.history.slice(0, 40);
+      saveVideoStateLocal();
+      pushVideoProgressToFirebase();
+
+      // Update player header metadata
+      document.getElementById('vidActiveSubject').textContent = vid.subject;
+      document.getElementById('vidActiveCategory').textContent = vid.category;
+      document.getElementById('vidActiveLang').textContent = vid.language || 'Hindi';
+      const accEl = document.getElementById('vidActiveAccess');
+      if (accEl) {
+        accEl.textContent = vid.access === 'premium' ? '👑 PREMIUM' : 'FREE';
+        accEl.className = vid.access === 'premium'
+          ? 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300'
+          : 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+      }
+      document.getElementById('vidActiveTitle').textContent = vid.title;
+      document.getElementById('vidActiveChapter').textContent = vid.chapter;
+
+      const markBtn = document.getElementById('vidMarkWatchedBtn');
+      const isDone = !!videoState.watched[vid.id];
+      if (markBtn) {
+        markBtn.textContent = isDone ? '✅ Watched' : '✓ Mark Watched';
+        markBtn.className = isDone
+          ? 'px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[10px] font-bold shrink-0'
+          : 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-700 border border-slate-700 text-[10px] font-bold text-slate-200 shrink-0';
+      }
+
+      const ytId = extractYouTubeId(vid.url);
+      const mount = document.getElementById('ytPlayerMount');
+      const emptyBox = document.getElementById('vidEmptyPlayer');
+      const searchLink = document.getElementById('vidYtSearchLink');
+      const qStr = encodeURIComponent(`NEET 2027 ${vid.subject} ${vid.chapter} ${vid.category} ${vid.language || ''}`);
+      if (searchLink) searchLink.href = `https://www.youtube.com/results?search_query=${qStr}`;
+
+      if (!ytId) {
+        if (ytPlayerInstance && ytPlayerInstance.pauseVideo) {
+          try { ytPlayerInstance.pauseVideo(); } catch (e) {}
+        }
+        mount.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        document.getElementById('vidEmptyTitle').textContent = vid.title;
+        document.getElementById('vidEmptyDesc').textContent = 'Is lecture ka YouTube URL abhi attach nahi hai. YouTube search karein ya Admin panel se URL save karein.';
+      } else {
+        emptyBox.classList.add('hidden');
+        mount.classList.remove('hidden');
+        ytLoadedVideoId = ytId;
+        ensureYouTubeIframeAPI(() => {
+          const speed = parseFloat(document.getElementById('vidSpeedSelect').value || '1');
+          const quality = document.getElementById('vidQualitySelect').value || 'default';
+          if (ytPlayerInstance && ytPlayerInstance.loadVideoById) {
+            try {
+              ytPlayerInstance.loadVideoById({ videoId: ytId, suggestedQuality: quality });
+              setTimeout(() => { try { ytPlayerInstance.setPlaybackRate(speed); } catch (e) {} }, 600);
+            } catch (e) {}
+          } else {
+            ytPlayerInstance = new YT.Player('ytPlayerMount', {
+              videoId: ytId,
+              playerVars: { rel: 0, modestbranding: 1, playsinline: 1, fs: 1 },
+              events: {
+                onReady: (ev) => {
+                  try {
+                    ev.target.setPlaybackRate(speed);
+                    ev.target.setPlaybackQuality(quality);
+                  } catch (e) {}
+                }
+              }
+            });
+          }
+        });
+      }
+
+      updateVideoDashboardStats();
+      renderContinueWatching();
+      renderVideoHistory();
+    }
+
+    function populateChapterDropdown(selectEl, subject, includeAll) {
+      if (!selectEl) return;
+      const prev = selectEl.value;
+      const list = subject === 'All'
+        ? Object.entries(NCERT_VIDEO_CHAPTERS).flatMap(([s, chs]) => chs.map(c => ({ s, c })))
+        : (NCERT_VIDEO_CHAPTERS[subject] || []).map(c => ({ s: subject, c }));
+      selectEl.innerHTML = includeAll ? '<option value="All">All NCERT Chapters</option>' : '';
+      list.forEach(({ s, c }) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = subject === 'All' ? `${s}: ${c}` : c;
+        selectEl.appendChild(opt);
+      });
+      if ([...selectEl.options].some(o => o.value === prev)) selectEl.value = prev;
+    }
+
+    function updateVideoDashboardStats() {
+      const catalog = buildAllVideoCatalog();
+      const watchedCount = catalog.filter(v => !!videoState.watched[v.id]).length;
+      const totalCh = getTotalChapterCount();
+      let doneCh = 0;
+      Object.entries(NCERT_VIDEO_CHAPTERS).forEach(([subj, chs]) => {
+        chs.forEach(ch => {
+          const st = getChapterCompletion(subj, ch);
+          if (st.total > 0 && st.done === st.total) doneCh += 1;
+        });
+      });
+      const pct = catalog.length ? Math.round((watchedCount / catalog.length) * 100) : 0;
+
+      const wEl = document.getElementById('vidStatWatched');
+      const dEl = document.getElementById('vidStatChaptersDone');
+      const tEl = document.getElementById('vidStatTotalCh');
+      const pEl = document.getElementById('vidStatPct');
+      const bEl = document.getElementById('vidOverallBar');
+      const subEl = document.getElementById('homeVideoSub');
+      if (wEl) wEl.textContent = String(watchedCount);
+      if (dEl) dEl.textContent = String(doneCh);
+      if (tEl) tEl.textContent = String(totalCh);
+      if (pEl) pEl.textContent = `${pct}%`;
+      if (bEl) bEl.style.width = `${pct}%`;
+      if (subEl) subEl.textContent = `${totalCh} NCERT Chapters • ${watchedCount} Watched • ${doneCh} Done`;
+
+      // Premium badge state
+      const premBtn = document.getElementById('togglePremiumPreviewBtn');
+      if (premBtn) {
+        const unlocked = (typeof state === 'undefined' || state.isPro !== false);
+        premBtn.textContent = unlocked ? '👑 Premium Active' : '🔒 Free Student View';
+        premBtn.className = unlocked
+          ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30'
+          : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-600';
+      }
+
+      // Chapter progress card when specific chapter selected
+      const chCard = document.getElementById('vidChapterProgressCard');
+      if (chCard) {
+        if (videoState.chapterFilter !== 'All') {
+          const subj = videoState.subjectFilter !== 'All'
+            ? videoState.subjectFilter
+            : Object.keys(NCERT_VIDEO_CHAPTERS).find(s => NCERT_VIDEO_CHAPTERS[s].includes(videoState.chapterFilter)) || 'Biology';
+          const st = getChapterCompletion(subj, videoState.chapterFilter);
+          chCard.classList.remove('hidden');
+          document.getElementById('vidChProgTitle').textContent = videoState.chapterFilter;
+          document.getElementById('vidChProgPct').textContent = `${st.pct}%`;
+          document.getElementById('vidChProgBar').style.width = `${st.pct}%`;
+          document.getElementById('vidChProgSub').textContent = `${st.done} / ${st.total} lectures completed${st.pct === 100 ? ' — ✅ Chapter Completed!' : ''}`;
+        } else {
+          chCard.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderContinueWatching() {
+      const wrap = document.getElementById('vidContinueWrap');
+      const listEl = document.getElementById('vidContinueList');
+      if (!wrap || !listEl) return;
+      const catalog = buildAllVideoCatalog();
+      const recent = videoState.history.slice(0, 6)
+        .map(h => catalog.find(v => v.id === h.id))
+        .filter(Boolean);
+      if (!recent.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      listEl.innerHTML = recent.map(v => {
+        const done = !!videoState.watched[v.id];
+        return `<button type="button" data-play-vid="${v.id}" class="shrink-0 w-44 text-left rounded-xl bg-slate-900 border border-blue-500/25 p-2.5 hover:border-cyan-400 transition">
+          <div class="text-[9px] font-bold text-cyan-300 truncate">${v.subject} • ${done ? '✅ Done' : '▶ Resume'}</div>
+          <div class="text-[11px] font-bold text-white line-clamp-2 mt-0.5">${v.title}</div>
+        </button>`;
+      }).join('');
+      listEl.querySelectorAll('[data-play-vid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = buildAllVideoCatalog().find(x => x.id === btn.dataset.playVid);
+          playVideoItem(item);
+        });
+      });
+    }
+
+    function renderVideoHistory() {
+      const listEl = document.getElementById('vidHistoryList');
+      if (!listEl) return;
+      if (!videoState.history.length) {
+        listEl.innerHTML = '<p class="text-slate-400 text-[11px]">Abhi koi watch history nahi hai.</p>';
+        return;
+      }
+      listEl.innerHTML = videoState.history.slice(0, 15).map(h => {
+        const d = new Date(h.ts);
+        const timeStr = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+        return `<button type="button" data-hist-vid="${h.id}" class="w-full text-left flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500/50">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-200 truncate text-[11px]">${h.title}</div>
+            <div class="text-[9px] text-slate-400">${h.subject} • ${h.chapter}</div>
+          </div>
+          <span class="text-[9px] text-slate-500 shrink-0">${timeStr}</span>
+        </button>`;
+      }).join('');
+      listEl.querySelectorAll('[data-hist-vid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = buildAllVideoCatalog().find(x => x.id === btn.dataset.histVid);
+          if (item) playVideoItem(item);
+        });
+      });
+    }
+
+    function renderVideos() {
+      populateChapterDropdown(document.getElementById('vidChapterSelect'), videoState.subjectFilter, true);
+      updateVideoDashboardStats();
+      renderContinueWatching();
+      renderVideoHistory();
+
+      const filtered = getFilteredVideos();
+      const countEl = document.getElementById('vidResultCount');
+      if (countEl) countEl.textContent = `${filtered.length} lectures`;
+
+      const container = document.getElementById('vidCardsList');
+      if (!container) return;
+
+      const slice = filtered.slice(0, 60);
+      if (!slice.length) {
+        container.innerHTML = '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 text-center text-xs text-slate-400">Koi video match nahi hua. Filter reset karke dekhein.</div>';
+        return;
+      }
+
+      const isPremUnlocked = (typeof state === 'undefined' || state.isPro !== false);
+      container.innerHTML = slice.map(v => {
+        const done = !!videoState.watched[v.id];
+        const locked = (v.access === 'premium' && !isPremUnlocked);
+        const thumb = getVideoThumb(v);
+        const hasUrl = !!extractYouTubeId(v.url);
+        const subjColor = v.subject === 'Biology' ? 'text-emerald-300 bg-emerald-500/15'
+          : v.subject === 'Physics' ? 'text-blue-300 bg-blue-500/20'
+          : 'text-amber-300 bg-amber-500/15';
+
+        return `<div class="rounded-2xl bg-slate-900 border ${videoState.activeVideoId === v.id ? 'border-cyan-400' : 'border-slate-800'} overflow-hidden shadow-sm">
+          <div class="flex gap-2.5 p-2.5">
+            <button type="button" data-card-play="${v.id}" class="relative w-24 h-16 rounded-xl bg-gradient-to-br from-blue-950 to-slate-950 border border-blue-500/25 overflow-hidden shrink-0 flex items-center justify-center">
+              ${thumb ? `<img src="${thumb}" alt="" class="w-full h-full object-cover" loading="lazy" />` : `<span class="text-cyan-300 text-lg">${locked ? '🔒' : '▶'}</span>`}
+              <span class="absolute bottom-1 right-1 text-[8px] font-extrabold px-1 py-0.5 rounded ${hasUrl ? 'bg-red-600 text-white' : 'bg-slate-900/90 text-slate-300'}">${hasUrl ? 'YT' : 'URL'}</span>
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full ${subjColor}">${v.subject}</span>
+                <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">${v.language}</span>
+                <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full ${v.access === 'premium' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">${v.access === 'premium' ? '👑 PRO' : 'FREE'}</span>
+                ${done ? '<span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-600/30 text-emerald-300">✅ Done</span>' : ''}
+              </div>
+              <button type="button" data-card-play="${v.id}" class="text-left block w-full text-xs font-bold text-white mt-1 leading-snug line-clamp-2 hover:text-cyan-300">${v.title}</button>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <span class="text-[10px] text-slate-400 truncate">${v.chapter}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-card-edit="${v.id}" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-blue-300 hover:bg-slate-700">Edit</button>
+                  <button type="button" data-card-done="${v.id}" class="text-[9px] font-bold px-1.5 py-0.5 rounded ${done ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">${done ? '✓' : 'Done?'}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('') + (filtered.length > 60
+        ? `<div class="text-center text-[10px] text-slate-400 py-2">Showing top 60 of ${filtered.length} lectures — use Chapter Filter or Search to narrow down.</div>`
+        : '');
+
+      container.querySelectorAll('[data-card-play]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = buildAllVideoCatalog().find(x => x.id === btn.dataset.cardPlay);
+          playVideoItem(item);
+          document.getElementById('vidPlayerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      container.querySelectorAll('[data-card-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.cardDone;
+          videoState.watched[id] = !videoState.watched[id];
+          if (!videoState.watched[id]) delete videoState.watched[id];
+          saveVideoStateLocal();
+          pushVideoProgressToFirebase();
+          renderVideos();
+        });
+      });
+      container.querySelectorAll('[data-card-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = buildAllVideoCatalog().find(x => x.id === btn.dataset.cardEdit);
+          openAdminVideoModal(item);
+        });
+      });
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
+    }
+
+    function openAdminVideoModal(vidToEdit = null) {
+      const modal = document.getElementById('adminVideoModal');
+      modal.classList.remove('hidden');
+      const subjEl = document.getElementById('admVidSubject');
+      const chEl = document.getElementById('admVidChapter');
+
+      if (vidToEdit) {
+        document.getElementById('admVidEditId').value = vidToEdit.id || '';
+        subjEl.value = vidToEdit.subject || 'Biology';
+        populateChapterDropdown(chEl, subjEl.value, false);
+        chEl.value = vidToEdit.chapter || '';
+        document.getElementById('admVidCategory').value = vidToEdit.category || VIDEO_CATEGORIES[0];
+        document.getElementById('admVidTitle').value = vidToEdit.title || '';
+        document.getElementById('admVidUrl').value = vidToEdit.url || '';
+        document.getElementById('admVidLang').value = vidToEdit.language || 'Hindi';
+        document.getElementById('admVidAccess').value = vidToEdit.access || 'free';
+        document.getElementById('admVidThumb').value = vidToEdit.thumbnail || '';
+      } else {
+        document.getElementById('admVidEditId').value = '';
+        populateChapterDropdown(chEl, subjEl.value, false);
+        document.getElementById('admVidTitle').value = '';
+        document.getElementById('admVidUrl').value = '';
+        document.getElementById('admVidThumb').value = '';
+      }
+      renderAdminSavedVideosList();
+    }
+
+    function renderAdminSavedVideosList() {
+      const listEl = document.getElementById('admVidSavedList');
+      const countEl = document.getElementById('admVidSavedCount');
+      const entries = Object.entries(videoState.customVideos || {});
+      if (countEl) countEl.textContent = String(entries.length);
+      if (!listEl) return;
+      if (!entries.length) {
+        listEl.innerHTML = '<p class="text-[10px] text-slate-500">Abhi koi custom YouTube video save nahi hai.</p>';
+        return;
+      }
+      listEl.innerHTML = entries.map(([id, v]) => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-white truncate">${v.title}</div>
+            <div class="text-[9px] text-slate-400 truncate">${v.subject} • ${v.chapter} • ${v.access === 'premium' ? 'PRO' : 'FREE'}</div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" data-adm-edit="${id}" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">Edit</button>
+            <button type="button" data-adm-del="${id}" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">Del</button>
+          </div>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-adm-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = videoState.customVideos[btn.dataset.admEdit];
+          if (item) openAdminVideoModal({ ...item, id: btn.dataset.admEdit });
+        });
+      });
+      listEl.querySelectorAll('[data-adm-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.admDel;
+          delete videoState.customVideos[id];
+          videoState.deletedIds[id] = true;
+          saveVideoStateLocal();
+          pushAdminVideosToFirebase();
+          renderAdminSavedVideosList();
+          renderVideos();
+          if (typeof showToast === 'function') showToast('Video delete ho gaya');
+        });
+      });
+    }
+
+    (function initVideoLearningSystemV23() {
+      loadVideoStateLocal();
+
+      // Quick launch from Home tab
+      const openHomeBtn = document.getElementById('homeOpenVideosBtn');
+      if (openHomeBtn) openHomeBtn.addEventListener('click', () => switchTab('videos'));
+
+      // Subject filter pills
+      document.querySelectorAll('.vid-subj-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          videoState.subjectFilter = btn.dataset.vs;
+          videoState.chapterFilter = 'All';
+          document.querySelectorAll('.vid-subj-btn').forEach(b => {
+            b.className = b === btn
+              ? 'vid-subj-btn px-3 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white shrink-0'
+              : 'vid-subj-btn px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0';
+          });
+          renderVideos();
+        });
+      });
+
+      const chSel = document.getElementById('vidChapterSelect');
+      if (chSel) chSel.addEventListener('change', () => { videoState.chapterFilter = chSel.value; renderVideos(); });
+      const catSel = document.getElementById('vidCategorySelect');
+      if (catSel) catSel.addEventListener('change', () => { videoState.categoryFilter = catSel.value; renderVideos(); });
+      const langSel = document.getElementById('vidLangSelect');
+      if (langSel) langSel.addEventListener('change', () => { videoState.langFilter = langSel.value; renderVideos(); });
+      const accSel = document.getElementById('vidAccessSelect');
+      if (accSel) accSel.addEventListener('change', () => { videoState.accessFilter = accSel.value; renderVideos(); });
+      const searchIn = document.getElementById('vidSearchInput');
+      if (searchIn) searchIn.addEventListener('input', () => { videoState.search = searchIn.value; renderVideos(); });
+
+      // Playback Speed, Quality, Fullscreen
+      const spdSel = document.getElementById('vidSpeedSelect');
+      if (spdSel) spdSel.addEventListener('change', () => {
+        const rate = parseFloat(spdSel.value || '1');
+        if (ytPlayerInstance && ytPlayerInstance.setPlaybackRate) {
+          try { ytPlayerInstance.setPlaybackRate(rate); } catch (e) {}
+        }
+      });
+      const qSel = document.getElementById('vidQualitySelect');
+      if (qSel) qSel.addEventListener('change', () => {
+        if (ytPlayerInstance && ytPlayerInstance.setPlaybackQuality) {
+          try { ytPlayerInstance.setPlaybackQuality(qSel.value); } catch (e) {}
+        }
+      });
+      const fsBtn = document.getElementById('vidFullscreenBtn');
+      if (fsBtn) fsBtn.addEventListener('click', () => {
+        const stage = document.getElementById('vidPlayerStage');
+        if (!stage) return;
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+      });
+
+      // Prev / Next Video
+      const prevBtn = document.getElementById('vidPrevBtn');
+      const nextBtn = document.getElementById('vidNextBtn');
+      function stepVideo(dir) {
+        const list = getFilteredVideos();
+        if (!list.length) return;
+        const idx = list.findIndex(v => v.id === videoState.activeVideoId);
+        const nextIdx = idx === -1 ? 0 : (idx + dir + list.length) % list.length;
+        playVideoItem(list[nextIdx]);
+      }
+      if (prevBtn) prevBtn.addEventListener('click', () => stepVideo(-1));
+      if (nextBtn) nextBtn.addEventListener('click', () => stepVideo(1));
+
+      // Mark Watched Button
+      const markBtn = document.getElementById('vidMarkWatchedBtn');
+      if (markBtn) markBtn.addEventListener('click', () => {
+        if (!videoState.activeVideoId) return;
+        const id = videoState.activeVideoId;
+        videoState.watched[id] = !videoState.watched[id];
+        if (!videoState.watched[id]) delete videoState.watched[id];
+        saveVideoStateLocal();
+        pushVideoProgressToFirebase();
+        const item = buildAllVideoCatalog().find(x => x.id === id);
+        if (item) playVideoItem(item);
+        renderVideos();
+      });
+
+      // History Toggle & Clear
+      const histToggle = document.getElementById('vidHistoryToggleBtn');
+      if (histToggle) histToggle.addEventListener('click', () => {
+        document.getElementById('vidHistoryPanel').classList.toggle('hidden');
+      });
+      const histClear = document.getElementById('vidClearHistoryBtn');
+      if (histClear) histClear.addEventListener('click', () => {
+        videoState.history = [];
+        saveVideoStateLocal();
+        pushVideoProgressToFirebase();
+        renderContinueWatching();
+        renderVideoHistory();
+      });
+
+      // Premium Preview Toggle
+      const premBtn = document.getElementById('togglePremiumPreviewBtn');
+      if (premBtn) premBtn.addEventListener('click', () => {
+        if (typeof state !== 'undefined') {
+          state.isPro = !state.isPro;
+          if (typeof saveState === 'function') saveState();
+        }
+        renderVideos();
+      });
+
+      // Admin Modal wiring
+      const openAdm = document.getElementById('openAdminVideoBtn');
+      if (openAdm) openAdm.addEventListener('click', () => openAdminVideoModal(null));
+      const quickAttach = document.getElementById('vidQuickAttachBtn');
+      if (quickAttach) quickAttach.addEventListener('click', () => {
+        const cur = buildAllVideoCatalog().find(v => v.id === videoState.activeVideoId);
+        openAdminVideoModal(cur || null);
+      });
+      const closeAdm = document.getElementById('closeAdminVideoBtn');
+      if (closeAdm) closeAdm.addEventListener('click', () => document.getElementById('adminVideoModal').classList.add('hidden'));
+      const admSubj = document.getElementById('admVidSubject');
+      if (admSubj) admSubj.addEventListener('change', () => populateChapterDropdown(document.getElementById('admVidChapter'), admSubj.value, false));
+
+      const admReset = document.getElementById('admVidResetBtn');
+      if (admReset) admReset.addEventListener('click', () => openAdminVideoModal(null));
+
+      const admSave = document.getElementById('admVidSaveBtn');
+      if (admSave) admSave.addEventListener('click', () => {
+        const editId = document.getElementById('admVidEditId').value.trim();
+        const subject = document.getElementById('admVidSubject').value;
+        const chapter = document.getElementById('admVidChapter').value;
+        const category = document.getElementById('admVidCategory').value;
+        const title = document.getElementById('admVidTitle').value.trim() || `${chapter} — ${category}`;
+        const url = document.getElementById('admVidUrl').value.trim();
+        const language = document.getElementById('admVidLang').value;
+        const access = document.getElementById('admVidAccess').value;
+        const thumbnail = document.getElementById('admVidThumb').value.trim();
+
+        if (url && !extractYouTubeId(url)) {
+          if (typeof showToast === 'function') showToast('Valid YouTube Video URL daalein (watch / youtu.be / shorts)');
+          return;
+        }
+        const id = editId || `cv_${Date.now()}`;
+        delete videoState.deletedIds[id];
+        videoState.customVideos[id] = { id, subject, chapter, category, title, url, language, access, thumbnail };
+        saveVideoStateLocal();
+        pushAdminVideosToFirebase();
+        renderAdminSavedVideosList();
+        renderVideos();
+        if (typeof showToast === 'function') showToast('Video Save & Firebase Sync ho gaya ✓');
+      });
+
+      const syncBtn = document.getElementById('vidSyncNowBtn');
+      if (syncBtn) syncBtn.addEventListener('click', () => pullVideosFromFirebase(true));
+
+      // Initial stats + background Firebase pull
+      updateVideoDashboardStats();
+      pullVideosFromFirebase(false);
+    })();
+
   </script>
+
+  <!-- Admin Video Panel Modal (v23) -->
+  <div id="adminVideoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-blue-500/40 text-slate-100 p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">🎬 Admin Video Panel</h3>
+          <p class="text-[10px] text-slate-400">Add, edit, or delete YouTube lectures (Firebase Sync)</p>
+        </div>
+        <button type="button" id="closeAdminVideoBtn" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="admVidEditId" value="" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] font-bold text-slate-400">Subject</label>
+          <select id="admVidSubject" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="Biology">Biology</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400">Lecture Type</label>
+          <select id="admVidCategory" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="Complete Chapter Lecture">Complete Chapter Lecture</option>
+            <option value="Short Revision Video">Short Revision Video</option>
+            <option value="One Shot Lecture">One Shot Lecture</option>
+            <option value="Important Concepts">Important Concepts</option>
+            <option value="NEET PYQ Explanation">NEET PYQ Explanation</option>
+            <option value="Numerical Practice">Numerical Practice</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[10px] font-bold text-slate-400">NCERT Chapter</label>
+        <select id="admVidChapter" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+      </div>
+
+      <div>
+        <label class="text-[10px] font-bold text-slate-400">Video Title</label>
+        <input id="admVidTitle" type="text" placeholder="e.g., Cell Cycle One Shot NCERT Full" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      </div>
+
+      <div>
+        <label class="text-[10px] font-bold text-slate-400">YouTube Video URL (watch / youtu.be / shorts / embed)</label>
+        <input id="admVidUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] font-bold text-slate-400">Language</label>
+          <select id="admVidLang" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400">Access Level</label>
+          <select id="admVidAccess" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="free">Free</option>
+            <option value="premium">Premium 👑</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[10px] font-bold text-slate-400">Thumbnail URL (Optional — auto-fills from YouTube)</label>
+        <input id="admVidThumb" type="url" placeholder="Leave blank for automatic YouTube thumbnail" class="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" id="admVidSaveBtn" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">Save Video & Sync</button>
+        <button type="button" id="admVidResetBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Clear</button>
+      </div>
+
+      <!-- Saved Admin Videos List -->
+      <div class="border-t border-slate-800 pt-2.5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-cyan-300">Saved / Edited Videos</span>
+          <span id="admVidSavedCount" class="text-[10px] text-slate-400">0</span>
+        </div>
+        <div id="admVidSavedList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <!-- Firebase Security Rules Helper -->
+      <details class="rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-[10px] text-slate-300">
+        <summary class="font-bold text-amber-300 cursor-pointer">Firebase Security Rules (Copy for Console)</summary>
+        <pre class="mt-2 p-2 rounded-lg bg-slate-900 text-emerald-300 overflow-x-auto text-[9px] leading-relaxed">{
+  "rules": {
+    "video_library": {
+      ".read": true,
+      ".write": "auth != null || true"
+    },
+    "students": {
+      "$studentId": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}</pre>
+        <p class="mt-1 text-[9px] text-slate-400">Production tip: Enable Firebase Auth & replace <code>true</code> with <code>auth != null</code> for locked admin writes.</p>
+      </details>
+    </div>
+  </div>
+
 </body>
 </html>
+
 
 
 
