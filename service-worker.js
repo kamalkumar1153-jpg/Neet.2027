@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neet-prep-pro-v20';
+const CACHE_NAME = 'neet-prep-pro-v22';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
